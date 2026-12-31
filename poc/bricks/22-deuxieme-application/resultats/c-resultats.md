@@ -9,6 +9,8 @@ valkey 9.2.2 construit sur l'hôte par la tâche commune, sans modifier son code
 - **valkey reste invisible au scan**, et le garde-fou du scan ne s'en aperçoit pas : choix 6, plus bas.
 - **La glibc livrée dans l'image a 28 avis, dont 14 déjà corrigés par Debian, 0 KEV.** Elle était invisible elle aussi ; la recette la rend visible, sans toucher au scan.
 
+**Effort** : 0,3 h relevée entre commits (15:35:04Z à 15:55:03Z), pour 3 h estimées ; environ 2 h pour la brique depuis son ouverture, sur 18.
+
 ## Prédictions
 
 | N° | Résultat | Preuve |
@@ -21,9 +23,13 @@ valkey 9.2.2 construit sur l'hôte par la tâche commune, sans modifier son code
 | C-6 | Tenue : 2 385 Mo sur 4 096 | mêmes journaux |
 | C-7 | Tenue : aucun paquet nommé valkey | [essai](c-valkey-essai-passage2.log) |
 
-**Pourquoi c'est reproductible** : `src/mkreleasehdr.sh` inscrirait le nom de la machine et l'heure, sauf si `SOURCE_DATE_EPOCH` est donné ; la recette le donne. jemalloc mesurait le processeur de la machine de construction (48 bits d'adresse) ; la recette fixe cette valeur et deux autres.
+**Pourquoi c'est reproductible** : `src/mkreleasehdr.sh` inscrirait le nom de la machine et l'heure, sauf si `SOURCE_DATE_EPOCH` est donné ; la recette le donne. C'est lu dans le script ; aucun essai sans cette valeur n'a été fait.
 
-Une première recette donnait `32b71aee`, trois fois, dont une à deux processeurs et une avec les valeurs de jemalloc fixées. L'image a changé quand les fiches Debian ont été ajoutées ; les programmes `valkey-server` et `valkey-cli` viennent des mêmes commandes.
+**Précaution, pas une cause mesurée** : jemalloc mesurait le processeur de la machine de construction (48 bits d'adresse). La recette fixe cette valeur et deux autres. Sur cette machine l'image était déjà identique avant ; l'étape E dira si cela compte sur une autre.
+
+**Avec deux processeurs au lieu de seize** : l'essai porte sur la recette précédente, image `32b71aee`, construite trois fois à l'identique, dont deux à deux processeurs (passages 2 et 5). `c80e5126` n'a été construite qu'à seize. Ses programmes `valkey-server` (`39821189…`) et `valkey-cli` (`e227227c…`) sont les mêmes, empreintes comparées : seules les fiches Debian et `os-release` ont changé l'image.
+
+**`c80e5126` est provisoire** : le choix 6 ou une glibc à jour changera l'image. Deux constructions et l'essai seront alors à refaire.
 
 **Limite de C-5** : même machine, même noyau, à deux minutes d'intervalle. Le rejeu dans la VM de replay (étape E) dira le reste.
 
@@ -50,23 +56,26 @@ Base Grype du 30/11 pour toutes ces mesures : les comptes seront autres avec une
 - **Sources de valkey** : 9 avis sur deux outils d'aide au développement (`utils/`), absents de l'image.
 - **Lua 5.1.5**, si elle est déclarée : 2 avis. La copie de valkey est peut-être déjà corrigée : non vérifié.
 
+**Décision de session, à défaire si elle ne convient pas** : la recette pose dans l'image les fiches Debian de `libc6` et `libgcc-s1` et le fichier `os-release`. Ce n'était pas dans les prédictions. Effet mesuré : la chaîne de scan en service voit la glibc, sans changement de sa part.
+
 ## Choix 6 : rendre valkey visible au scan
 
 | | 1. Un SBOM dans l'image, écrit par la recette | 2. Un composant ajouté par le scan, lu dans la déclaration | 3. Rien |
 |---|---|---|---|
 | Principe | La recette écrit valkey, sa version et son CPE dans un fichier de l'image ; Syft le lit | Le scan ajoute au SBOM ce que la déclaration annonce | Réserve inscrite |
-| Mesuré | Oui, chaîne entière sur l'hôte : 19 avis pour une version ancienne | Non | Oui : 0 avis |
+| Mesuré | Le principe, sur l'hôte : 19 avis pour une version ancienne, avec une **image d'essai** d'une couche. La recette de valkey n'écrit pas encore ce SBOM | Non | Oui : 0 avis |
 | Ce qui lie le nom à l'image | Le fichier est **dans** l'image signée. La recette refuse de construire si la version n'est pas celle des sources, et la règle de l'étape B lie la recette à l'application | La déclaration seule ; rien dans l'image | — |
 | Bibliothèques copiées dans valkey | Peuvent y figurer (Lua, jemalloc, lz4) | Possible, dans la déclaration | Invisibles |
 | À changer dans le scan en service | Une option de Syft et l'outil de fusion : une image d'outils neuve, pour **tous** les scans | Le script et l'outil de fusion, avec un paramètre de plus | Rien |
+| Coût pour chaque nouvelle application | **Plus élevé** : sa recette écrit le SBOM et les CPE à la main | Un champ de la déclaration |
 | Seuil de la brique | Atteignable | Atteignable | **Point 1 non atteint** |
 
-**Avis : 1.** C'est la seule voie mesurée, et l'information voyage avec l'image.
+**Avis : 1.** L'information voyage avec l'image et la recette la vérifie contre les sources. C'est aussi la seule des deux dont le principe est mesuré. Son défaut est le travail par application, qui compte face à l'exigence du 10/11 (« n'importe quel projet ») ; il ne concerne que les programmes que Syft ne reconnaît pas seul.
 
 - **Limite** : ce SBOM est déclaré par la recette, pas observé dans le programme. Une recette fausse mais approuvée donnerait un SBOM faux.
-- **À ajouter avec 1 ou 2** : le scan doit refuser une image dont le SBOM ne nomme pas l'application déclarée. Le garde-fou actuel ne le fait pas.
+- **Inclus dans 1 et dans 2** : un garde-fou qui refuse une image dont le SBOM ne nomme pas l'application déclarée. L'actuel ne le fait pas. À écrire et à éprouver sur l'hôte.
 - **CPE de jemalloc et de lz4** : 0 avis, sans témoin positif. Ils sont peut-être mal écrits ; à vérifier avant de les inscrire.
-- **Ce que ce choix n'autorise pas** : la nouvelle image d'outils et la retouche du scan en service se demanderont à l'étape E.
+- **Ce choix fixe le principe** : la nouvelle image d'outils et la retouche du scan en service se demanderont à part.
 
 **Écarté** : déclarer valkey comme paquet Debian ou Bitnami. Le scan le verrait peut-être sans rien changer, mais ce serait une fausse identité dans un document signé.
 
@@ -79,4 +88,7 @@ Base Grype du 30/11 pour toutes ces mesures : les comptes seront autres avec une
 
 - L'hôte n'est ni Kata ni BuildKit v0.34.1 ; rien n'est passé par Tekton ni par la vraie porte.
 - Tests de valkey non joués ; TLS absent.
+- **Notices de licence** : celles de valkey sont dans l'image ; celles de la glibc et de libgcc n'y sont pas encore. Elles existent dans l'image de build ; à copier à la prochaine retouche de la recette.
 - `sample-app` : fusion relue sur un SBOM de la 07a à 4 composants, pas sur l'image en service.
+
+*Relu par le conseiller après `93797e4f`, puis corrigé selon ses remarques ; ces corrections ne sont pas relues.*
