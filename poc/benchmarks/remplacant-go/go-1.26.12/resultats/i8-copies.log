@@ -1,0 +1,7 @@
+# I8, deux copies sur l'hôte, accord « Oui, applique », 2026-12-31T16:14:06Z
+OK   module : arbre identique
+OK   zip identique
+OK   ziphash identique
+OK   layout identique, index sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+OK   go version go1.26.12 linux/amd64 ; ziphash h1:DGj9VgRtxSoBNckjJQmoctYbmusXkz8GuaKZn0ZfnNo=
+module 1.26.11 toujours présent : oui ; 2026-12-31T16:14:08Z

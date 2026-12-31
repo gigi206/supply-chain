@@ -46,7 +46,8 @@ echo "## E-4, E-5 : garde des entrées du rejeu de zéro (lecture seule)"
 garde() { (cd "$1" && env DISTRO=rke2 "${@:2}" bash "$1/$B8/entrees-hote.sh" 2>&1) | grep '^KO' | sed 's/^KO   \([^:(]*\).*/\1/; s/ *$//' | sort; }
 OUT=$(mise -C "$PR" env -s bash | sed -n "s/^export POC_OUTILS=//p" | tr -d "'\""); OUT=${OUT:-$C/outils}; M=toolchain@v0.0.1-go1.26.12.linux-amd64
 garde "$W/avant" > "$W/g0"; garde "$W/d" > "$W/g1"; echo "     avant : $(wc -l < "$W/g0") écart(s) : $(paste -sd'|' "$W/g0")"
-attendu "écarts ajoutés sur l'hôte tel quel" "$(comm -13 "$W/g0" "$W/g1" | paste -sd'|')" "chaîne Go, voie D|image de sample-app"
+PREVU=; [ -d "$OUT/gomodcache/golang.org/$M" ] || PREVU="chaîne Go, voie D"; [ -d "$C/w/b04-1.26.12/app-layout" ] || PREVU="$PREVU${PREVU:+|}image de sample-app"   # chaque copie déjà faite retire son écart (31/12)
+attendu "écarts ajoutés sur l'hôte tel quel" "$(comm -13 "$W/g0" "$W/g1" | paste -sd'|')" "$PREVU"
 mkdir -p "$W/outils/gomodcache/golang.org" "$W/outils/gomodcache/cache/download/golang.org/toolchain/@v"; find "$OUT" -mindepth 1 -maxdepth 1 ! -name gomodcache -exec ln -s {} "$W/outils/" \;
 for o in "$OUT" "$G/telecharge"; do ln -sf "$o"/gomodcache/golang.org/toolchain@* "$W/outils/gomodcache/golang.org/"; ln -sf "$o"/gomodcache/cache/download/golang.org/toolchain/@v/* "$W/outils/gomodcache/cache/download/golang.org/toolchain/@v/"; done
 garde "$W/d" POC_OUTILS="$W/outils" APP_LAYOUT="$G/reference/app-layout" > "$W/g2"; attendu "écarts ajoutés avec les deux copies" "$(comm -13 "$W/g0" "$W/g2" | paste -sd'|')" ""

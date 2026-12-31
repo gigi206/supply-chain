@@ -1,0 +1,14 @@
+arbre indexé : 78a35c206292e73e24118567d9e98d9e83ace3fb (contrôlé : 78a35c206292e73e24118567d9e98d9e83ace3fb)
+fichiers : 44 ; motifs : 59
+témoin retrouvé : 1
+OK   aucun secret dans les fichiers modifiés ou nouveaux
+README de la 01 inchangé
+6c9aa077 2026-12-31T17:16:17+01:00 Go 1.26.12, I8 : épinglages de sample-app passés de f5e6bcb0 à 96f729be (« Oui, applique ») ; publier-essai ec4b9a4b dans la liste revue (34 références, non posée dans le cluster), VEX et VSA 627ef3ee archivés
+ 43 files changed, 617 insertions(+), 52 deletions(-)
+0
+ M poc/bricks/01-forgejo-sync/README.md
+## garde des entrées du rejeu de zéro, principale
+OK   layout de M4a : conforme
+OK   banc-digest-o : 70f8c41245321494bb48ebc
+OK   banc-digest-b : 6de899ac5da41852c5d8518
+bilan : 36 entrées contrôlées, 0 écart(s)

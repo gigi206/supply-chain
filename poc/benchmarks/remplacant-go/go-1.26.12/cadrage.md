@@ -904,3 +904,16 @@ Le fichier produit est un brouillon (il porte « accord non donné ») : à refa
   `f5e6bcb0`, déjà rejoué une fois (`rejeu-go-amont-1-reprise-2-r5-pousser_vsa.log`), sous-dossiers `porte-avant` et `porte-apres` compris. Le sha256 du manifeste archivé est bien `627ef3ee…`. Lu, pas joué pour `96f729be`.
 - **E-6 ne couvrait que les briques 08, 10, 07a et 06.** Dans les autres, les anciens digests restent, et I8 n'y touche pas : la 07c et la 07d (mesures et rejeux datés), la 20 (`releve-zot.sh` garde aussi les attentes sur `f5e6bcb0`),
   la 21 et la 22 (caddy, ses bancs et leurs témoins, à l'autre session). Aucun de ces fichiers de la 21 et de la 22 n'est appelé par `rejeu.sh`.
+
+### I8 appliquée le 31/12, accord « Oui, applique »
+| Étape | Journal | Résultat |
+|---|---|---|
+| deux copies sous `~/.cache/supply-chain-poc`, 16:14:06Z | [copies](resultats/i8-copies.log) | arbres identiques, `go1.26.12`, layout `96f729be` ; module 1.26.11 gardé |
+| correctif, tête `93be87ee` | [passage 1](resultats/preparer-i8-1.log), [passage 2](resultats/preparer-i8.log) | 15 contrôles ; 1 écart puis 0 |
+| commit sur la principale : **`6c9aa077`**, 43 fichiers | [application](resultats/i8-appliquer.log) | arbre égal à celui contrôlé ; garde du rejeu de zéro : 36 entrées, 0 écart |
+| relevé de la 20, `sc-stockage` seule, 16:16:44 à 16:18:56Z : **`6973d484`** | `20-kpi/resultats/e1-releve-zot-7.log` (principale) | 19 cas sur 20 ; `dates-git.tsv` : 5 clés, 27 pins, dont 3 neufs |
+
+- **Écart du passage 1, faute du contrôle** : E-4 attendait l'hôte d'avant les copies, déjà faites. Attendu lié depuis à la présence de chaque copie, après la mesure.
+- **Écart du relevé, sans lien avec I8** : 2 témoins négatifs au lieu de 4. Ceux de `builds/scan/essai-scan`, écrits le 01/12, ne sont plus dans Zot : ce dépôt relève de la règle de purge de `builds/scan/**` (`zot.json`). Les 8 cas de
+  `f5e6bcb0` et `96f729be` sont tenus. L'attendu du script est à revoir (non fait).
+- **Pas faits, chacun sur accord** : poser dans le cluster la liste revue (34 références au dépôt, 33 posées) ; poser `dates-git.tsv` sur la VM des indicateurs (`kpi-pose.sh pose`) ; pousser. Le rejeu de zéro avec ces valeurs n'a pas été joué.
