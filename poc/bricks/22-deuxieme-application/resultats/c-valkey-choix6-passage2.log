@@ -1,0 +1,38 @@
+# valkey-choix6.py, 2026-12-31T15:48:55Z, dépôt a41208cf, base Grype du 30/11 (cdx-temoins)
+OK   1 détecteur de Syft 1.46.0 sur notre binaire : 0
+OK   2 caddy, paquets vus sans puis avec l'option : 148 et 148, mêmes
+OK   3 garde-fou de scanner.sh sur l'image de valkey, PURL versionnées : ['pkg:deb/gcc-14@14.2.0-19']
+OK   4 glibc 2.41-12, avis : 36
+  glibc ancienne : jemalloc 0 ; libc6 36 ; lua 2 ; lz4 0 ; valkey 0
+  versions réelles : jemalloc 0 ; libc6 28 ; lua 2 ; lz4 0 ; valkey 0
+    libc6 : CVE-2010-4756 Negligible not-fixed
+    libc6 : CVE-2018-20796 Negligible not-fixed
+    libc6 : CVE-2019-1010022 Negligible not-fixed
+    libc6 : CVE-2019-1010023 Negligible not-fixed
+    libc6 : CVE-2019-1010024 Negligible not-fixed
+    libc6 : CVE-2019-1010025 Negligible not-fixed
+    libc6 : CVE-2019-9192 Negligible not-fixed
+    libc6 : CVE-2026-100290 Low wont-fix
+    libc6 : CVE-2026-115819 Medium wont-fix
+    libc6 : CVE-2026-121757 Medium wont-fix
+    libc6 : CVE-2026-121758 Medium wont-fix
+    libc6 : CVE-2026-124024 Medium wont-fix
+    libc6 : CVE-2026-126765 Low wont-fix
+    libc6 : CVE-2026-18374 Medium fixed
+    libc6 : CVE-2026-19499 High fixed
+    libc6 : CVE-2026-19542 Medium fixed
+    libc6 : CVE-2026-5435 High fixed
+    libc6 : CVE-2026-6238 Medium fixed
+    libc6 : CVE-2026-6368 Low fixed
+    libc6 : CVE-2026-6791 Medium fixed
+    libc6 : CVE-2026-77117 Medium fixed
+    libc6 : CVE-2026-80489 Medium fixed
+    libc6 : CVE-2026-84243 High wont-fix
+    libc6 : CVE-2026-8674 Medium fixed
+    libc6 : CVE-2026-86805 Medium fixed
+    libc6 : CVE-2026-89092 Medium fixed
+    libc6 : CVE-2026-95818 Low fixed
+    libc6 : CVE-2026-97399 Low fixed
+    lua : CVE-2014-5461 Medium 
+    lua : CVE-2021-43519 Medium fixed
+bilan : 0 KO

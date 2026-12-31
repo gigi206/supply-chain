@@ -3,6 +3,7 @@
 # SOURCE_DATE_EPOCH : lu par src/mkreleasehdr.sh, qui inscrirait sinon le nom de la machine et l'heure dans le programme.
 # JEMALLOC_CONFIGURE_OPTS : valeurs que jemalloc mesurerait sinon sur la machine de construction (processeur, pages).
 # Sans TLS, ni systemd, ni zstd, ni RDMA. Lien dynamique (valkey charge des modules) : la glibc vient de l'image de build.
+# Fiches Debian de libc6 et libgcc-s1 dans /var/lib/dpkg/status.d : sans elles, le scan ne voit pas la glibc livrée dans l'image.
 # Aucune forme $(...) ici : Tekton et Kubernetes pourraient la remplacer.
 FROM builder AS build
 ARG VERSION
@@ -14,7 +15,10 @@ RUN --network=none --mount=type=bind,target=/src,rw set -eu; umask 022; cd /src;
     l=/usr/lib/x86_64-linux-gnu; mkdir -p /out/usr/bin /out/lib64 /out$l /out/usr/share/licenses/valkey /out/data; \
     install -s -m 0755 src/valkey-server src/valkey-cli /out/usr/bin/; \
     install -m 0755 $l/libc.so.6 $l/libm.so.6 $l/libgcc_s.so.1 /out$l/; install -m 0755 $l/ld-linux-x86-64.so.2 /out/lib64/; \
-    install -m 0644 COPYING LICENSES/* /out/usr/share/licenses/valkey/; chown 65532:65532 /out/data
+    install -m 0644 COPYING LICENSES/* /out/usr/share/licenses/valkey/; \
+    mkdir -p /out/var/lib/dpkg/status.d /out/etc; install -m 0644 /etc/os-release /out/etc/os-release; \
+    for p in libc6 libgcc-s1; do dpkg-query -s "$p" > "/out/var/lib/dpkg/status.d/$p"; done; \
+    chown 65532:65532 /out/data
 
 FROM scratch
 COPY --from=build /out/ /

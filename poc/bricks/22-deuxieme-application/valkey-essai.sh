@@ -40,5 +40,15 @@ export SYFT_CHECK_FOR_APP_UPDATE=false GRYPE_CHECK_FOR_APP_UPDATE=false GRYPE_DB
 syft "oci-archive:$A/sortie/image.tar" -q -o "json=$W/sbom.json" 2> "$W/syft.err"; egal "Syft $(syft --version | cut -d' ' -f2) : code" "$?" 0
 echo "  paquets vus : $(jq '.artifacts | length' "$W/sbom.json") : $(jq -r '[.artifacts[] | "\(.name) \(.version) (\(.type))"] | unique | join(", ")' "$W/sbom.json" | cut -c1-400)"
 egal "paquet nommé valkey, prédit absent" "$(jq '[.artifacts[] | select(.name | test("valkey"; "i"))] | length' "$W/sbom.json")" 0
+if [ -d "$W/racine/var/lib/dpkg/status.d" ]; then
+  echo "## glibc livrée : vue par la chaîne en service (Syft sans option, fusion d'aujourd'hui, Grype), base du 30/11 ; prédit : 28 avis, 0 KEV"
+  syft "oci-archive:$A/sortie/image.tar" -q -o "cyclonedx-json=$W/image.json"
+  echo '{"components":[]}' > "$W/vide.json"
+  "$C/22/valkey-chaine/avant/scan-outil" fusion "$W/vide.json" "$W/image.json" source image "sc-stockage.poc.test:5000/builds/valkey@$(cat "$A/digest")" > "$W/fusion.json"
+  GRYPE_DB_CACHE_DIR=$HOME/.cache/supply-chain-argo-l3/cdx-temoins/grype/db grype "sbom:$W/fusion.json" -q -o json --file "$W/grype.json"; egal "Grype : code" "$?" 0
+  egal "avis sur libc6" "$(jq '[.matches[] | select(.artifact.name == "libc6")] | length' "$W/grype.json")" 28
+  egal "KEV" "$(jq '[.matches[] | select((.vulnerability.knownExploited // []) | length > 0)] | length' "$W/grype.json")" 0
+  echo "  avis par paquet : $(jq -c '[.matches[].artifact.name] | group_by(.) | map({(.[0]): length}) | add' "$W/grype.json")"
+fi
 echo "# fin $(date -u +%FT%TZ) ; bilan : $n OK, $k KO"
 [ "$k" = 0 ]
