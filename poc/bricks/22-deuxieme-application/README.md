@@ -16,11 +16,12 @@ Note écrite le 2026-12-31T11:06:42Z. Lectures : le dépôt, le cache de l'hôte
 |---|---|
 | Seule la tâche `construire-image` porte la recette. `preparer-entrees` (version caddy) ne nomme pas caddy et reçoit déjà la fermeture et l'image de build en paramètres | [tâche](../21-applications/taches/preparer-entrees.yaml), [recette](../21-applications/taches/construire-image.yaml) |
 | Entre les deux recettes, ce qui change vraiment : les options de `go build`, le chemin compilé, le nom du binaire, la version et la taille d'un tmpfs | Comparaison des deux tâches signées |
-| L'image de build est **inscrite dans** `construire-image`. Chaque montée de Go demande donc de signer une tâche par application. Le passage à Go 1.26.12 l'a fait pour `sample-app` ; caddy est resté en 1.26.11 | Ligne 76 de la tâche de caddy ; [liste revue](../08-trust-plane/politique/porte/taches.yml) |
+| L'image de build est **inscrite dans** `construire-image`. Chaque montée de Go demande donc de signer une tâche par application. Le passage à Go 1.26.12 l'a fait pour `sample-app` ; caddy est resté en 1.26.11 | [Tâche signée de caddy](../21-applications/taches/construire-image.signee.yaml), lignes 35 et 76 ; [liste revue](../08-trust-plane/politique/porte/taches.yml) |
 | **Les paramètres d'une tâche sont dans la provenance signée.** Ceux de caddy y sont : `version` pour la construction ; `depot`, `commit`, `fermeture`, `version`, `builder` pour la préparation. Une règle de la porte peut donc les juger | Provenance de `c2-caddy-2`, relue dans le cache |
+| caddy a déjà **deux pipelines signées à lui**. Celle de construction fixe la version, la fermeture, l'image de build et le dépôt de sortie ; qui la lance ne choisit que le commit | [pipelines](../21-applications/pipelines/caddy.yaml) |
 | Le rejeu de caddy vient de copies modifiées des outils de `sample-app` (384 lignes de générateur) | [générateur](../21-applications/rejeu-caddy-copie.py) |
 
-**Correction d'une phrase de la 21.** Son README dit que l'option (b) « serait aussi la seule des deux à lier la recette à l'application ». C'est inexact : une règle qui compare l'empreinte de `construire-image` à celle de la déclaration les lierait aussi avec l'option (a). La déclaration porte déjà cette empreinte, et `ec` sait recevoir une valeur attendue (`--extra-rule-data`, lu dans son aide, non essayé). Il y a donc **deux problèmes séparés** :
+**Correction d'une affirmation de la 21** (lu, non mesuré ; elle y figure deux fois). Son README dit que l'option (b) « serait aussi la seule des deux à lier la recette à l'application ». C'est inexact : une règle qui compare l'empreinte de `construire-image` à celle de la déclaration les lierait aussi avec l'option (a). La déclaration porte déjà cette empreinte, et `ec` sait recevoir une valeur attendue (`--extra-rule-data`, lu dans son aide, non essayé). Il y a donc **deux problèmes séparés** :
 
 1. **Lier** la recette à l'application : il manque une règle, quelle que soit l'option.
 2. **Passer à l'échelle** : ne plus signer une tâche par application et par montée d'outil.
@@ -29,22 +30,31 @@ Note écrite le 2026-12-31T11:06:42Z. Lectures : le dépôt, le cache de l'hôte
 
 ### Choix 2, rouvert : où vit la recette
 
-| | (a) Une tâche signée par application | (b) Une tâche commune, recette en paramètre | (c) Une tâche commune par langage, avec quelques réglages |
+| | (a) Dans une tâche signée par application | (b) Dans la pipeline signée de l'application | (c) Dans la déclaration seule |
 |---|---|---|---|
-| Principe | Celui de caddy | Le texte du Dockerfile et l'image de build sont donnés à la tâche ; ils entrent dans la provenance signée. La porte les compare à la déclaration approuvée | La tâche garde un Dockerfile fixe (Go, par exemple) ; l'application ne règle que le chemin, les options et la version |
-| Langages | Tous | Tous, si leurs dépendances peuvent être figées | Un modèle à écrire et signer par langage |
-| Nouvelle application | Une signature, une ligne de liste revue, une pose | Une déclaration approuvée | Une déclaration approuvée, si le modèle convient |
-| Montée de Go | Une signature par application | Une déclaration à changer par application | Une signature par langage |
-| Règle de porte à ajouter | Une, pour lier | Une, **obligatoire** : sans elle, n'importe quelle recette passerait | Une, obligatoire, sur les réglages |
-| Risque propre | Le nombre de tâches à relire | Tout repose sur la règle neuve et sur la relecture de la déclaration | Les projets qui sortent du modèle |
+| Principe | Celui de caddy | Une tâche commune reçoit la recette et l'image de build en paramètres. La pipeline signée de l'application les fixe, comme elle fixe déjà la version | Une tâche **et** une pipeline communes. Le script de lancement donne tout depuis la déclaration |
+| Une recette non approuvée peut-elle tourner ? | Non : tâche non signée, refusée avant exécution | **Non** : pipeline non signée, refusée avant exécution | **Oui**, dans le pod privilégié sous Kata et sans réseau ; la porte ne refuse l'image qu'après |
+| À signer pour une nouvelle application | Une tâche, une pipeline de construction, une de prefetch | Une pipeline de construction, une de prefetch | Rien |
+| Liste revue et pose dans le cluster | Une fois par application | Une fois, pour la tâche commune | Une fois, pour la tâche commune |
+| Montée de Go | Une tâche et une pipeline par application | Une pipeline par application | Une déclaration par application |
+| Règle de porte à ajouter | Une, pour lier | Une, **obligatoire** : la porte ne juge pas quelle pipeline a servi, et la tâche commune accepte toute recette | La même, et elle devient la seule barrière |
 
-**Recommandation : (b).** C'est la seule qui réponde à « n'importe quel langage » sans une signature par application. L'approbation ne disparaît pas : elle passe de la liste revue à la déclaration, dans ce même dépôt.
+Reste par application dans les trois cas : le miroir et le fork dans Forgejo, la déclaration, le scan, la politique de rejeu.
 
-Ce que (b) **garde** : construction sous Kata et sans réseau, sous le nom `construire-image`, entrées en lecture seule, provenance signée.
-Ce que (b) **change** : la règle neuve modifie la politique de la porte dans le cluster. C'est un accord à part.
-Ce que (b) **ne règle pas** : la déclaration reste un fichier de ce dépôt, avec un seul administrateur. Et la porte juge après coup : une construction non déclarée peut toujours être lancée, elle est refusée ensuite.
+**Recommandation : (b).** Elle retire la tâche par application sans perdre la vérification avant exécution. Elle prépare (c) : la tâche commune et la règle seraient les mêmes, seule la pipeline changerait. Une tâche commune par langage, avec un Dockerfile figé et quelques réglages, est écartée : chaque langage demanderait son modèle, et les projets qui en sortent resteraient dehors.
 
-**À prouver sur l'hôte avant toute signature** : la règle refuse une recette absente, modifiée ou d'une autre application, et une image de build non déclarée ; elle refuse aussi l'ancienne tâche de `sample-app` quand on juge caddy (réserve 1 de la 21). `sample-app` reste admise. En cas d'échec, le choix est reposé.
+- **Ce que (b) garde** : construction sous Kata et sans réseau, sous le nom `construire-image`, entrées en lecture seule, tâches et pipelines signées.
+- **Ce que (b) change** : la règle neuve modifie la politique de la porte dans le cluster. C'est un accord à part.
+- **Ce que (b) ne règle pas** : la déclaration reste un fichier de ce dépôt, avec un seul administrateur. Ajouter une application demande encore deux signatures.
+
+**À prouver sur l'hôte avant toute signature** :
+
+- la règle refuse une recette absente, modifiée ou d'une autre application, et une image de build non déclarée ;
+- jugée sur caddy, elle refuse la tâche de `sample-app` (réserve 1 de la 21) ; `sample-app` reste admise ;
+- la tâche commune accepte des tailles différentes selon l'application (tmpfs de BuildKit, mémoire et processeur) ;
+- avec la recette de caddy, elle redonne `df740531`.
+
+En cas d'échec, le choix est reposé.
 
 ### Ensuite : quelle application
 
@@ -62,19 +72,28 @@ Ce que (b) **ne règle pas** : la déclaration reste un fichier de ce dépôt, a
 
 1. **La porte refuse toute construction sans fermeture de dépendances** (`porte.fermeture_plateforme`). Il faudra pouvoir déclarer « aucune dépendance », et le prouver plutôt que l'affirmer.
 2. **Le scan serait probablement aveugle.** Le nom valkey n'apparaît pas dans le binaire de Syft 1.38.0, et un programme C n'a pas de liste de modules comme Go. Les bibliothèques copiées dans son dépôt (jemalloc, Lua) auraient le même défaut. C'est le choix 6 qui revient.
-3. **L'image de build** : `sbuild-debian13`, déjà dans Zot, contient gcc et make (`paquets.txt` de la 06). Suffit-elle ? Non essayé.
+3. **L'image de build** : `sbuild-debian13`, poussée dans Zot par la 06 (présence non relue), contient gcc, make et python3 (`paquets.txt` de la 06), que le Makefile de valkey cherche. Suffit-elle ? Non essayé.
 
-caddy servirait en plus de **témoin** : reconstruit par la tâche commune, il doit redonner `df740531`, au bit près.
+Ce qui départage : veut-on montrer un gestionnaire de dépendances de plus (ripgrep, donc l'outil de l'autre session), ou un langage sans fermeture (valkey, donc une seconde règle de porte et un scan à traiter) ?
 
 ### Choix 6, rouvert : la version visible au scan
 
 À poser avec l'application retenue. Pour du C, inscrire la version dans la recette ne suffit sans doute pas. Piste : la déclarer, vérifier qu'elle est le tag du commit construit, et refuser une image dont le SBOM ne montre pas l'application.
 
+### Rejeu : des outils communs, ou une copie de plus
+
+Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile aussi le binaire avec Go, hors de BuildKit : ce contrôle n'a pas d'équivalent tout prêt pour un autre langage.
+
+- Outils communs, qui lisent la recette et l'image de build dans la provenance signée. Le contrôle hors de BuildKit deviendrait facultatif, et son absence serait dite dans l'attestation.
+- Copie de plus, inscrite comme réserve.
+
+À poser à la fin de l'étape B. Avis : outils communs, sinon le coût par application reste.
+
 ## Seuil proposé (à valider)
 
 1. Une deuxième application réelle, dans un autre langage que Go, est construite en image par la plateforme depuis une déclaration approuvée avant, admise par la porte avec tous ses contrôles, et rejouée au bit près dans le domaine de replay, 24 h au moins après.
-2. La **même** tâche signée reconstruit caddy au bit près (`df740531`). Aucune tâche n'est signée pour la seule deuxième application.
-3. La porte refuse la recette d'une autre application, une recette modifiée et une image de build non déclarée. `sample-app` reste admise.
+2. La **même** tâche reconstruit caddy au bit près (`df740531`), sur l'hôte puis en pod d'essai, sans rien publier : une construction publiée ajouterait à cette image une provenance neuve, que la porte jugerait à la place de l'ancienne. Aucune tâche n'est signée pour la seule deuxième application.
+3. La vraie porte refuse une image réellement construite avec une recette autre que celle de la déclaration. C'est ce qui manquait à la 21 ; l'essai demande une pipeline d'essai signée. Les autres refus (recette modifiée, image de build non déclarée) sont mesurés sur les règles. `sample-app` reste admise par la vraie porte.
 
 Le point 1 suppose un choix d'application qui n'est pas fait. Si une application Go est retenue, il est à réécrire.
 
@@ -83,12 +102,12 @@ Le point 1 suppose un choix d'application qui n'est pas fait. Si une application
 | Étape | Contenu | Accords à demander | Effort |
 |---|---|---|---|
 | A | Cette note, les choix | Les choix | 1 h |
-| B | Règle de la porte et tâche commune sur l'hôte, caddy en témoin | Aucun : local, sans réseau | 3 h |
+| B | Règle de la porte et tâche commune sur l'hôte, caddy en témoin. Les essais lisent des copies d'exemple, pas `applications/caddy.json`, qui est en vigueur | Aucun : local, sans réseau | 4 h |
 | C | Deuxième application sur l'hôte | Téléchargement des sources | 3 h |
 | D | Forgejo, pod d'essai, signature, politique, construction | VM, signature, pose dans le cluster, écritures dans Zot | 4 h |
-| E | Scan, rejeu après 24 h, VSA, porte, refus, bilan | VM, descellement, publication de la VSA | 4 h |
+| E | Outils de rejeu, scan, rejeu après 24 h, VSA, porte, refus, bilan | VM, descellement, publication de la VSA | 6 h |
 
-Total : **15 h d'effort, soit environ 0,4 pw** ; décision du propriétaire au-delà de 30 h. Même méthode que la 21 (écarts d'au plus une heure entre commits). Seul repère : caddy, 8,0 h relevées pour 28 h estimées. **Confiance faible** : la règle, le langage et la version au scan sont neufs. L'horloge sera plus longue, avec les 24 h du rejeu.
+Total : **18 h d'effort, soit environ 0,45 pw** ; décision du propriétaire au-delà de 36 h. Même méthode que la 21 (écarts d'au plus une heure entre commits). Seul repère : caddy, 8,0 h relevées pour 28 h estimées. **Confiance faible** : la règle, le langage et la version au scan sont neufs. L'horloge sera plus longue, avec les 24 h du rejeu.
 
 **Points d'arrêt** : fin de B (la règle lie-t-elle vraiment ?) et fin de C (l'application est-elle reproductible et visible au scan ?).
 
@@ -97,3 +116,5 @@ Total : **15 h d'effort, soit environ 0,4 pw** ; décision du propriétaire au-d
 - Ressources Kubernetes et contrôleur, rpm et deb, droits par équipe.
 - Choix entre Hermeto et closure.
 - Migration de `sample-app` vers la tâche commune : à voir après le bilan.
+
+*Relue par le conseiller après le premier commit de cette note (`4a0360ff`) ; les retouches qui ont suivi, dont le tableau du choix 2, ne sont pas relues.*
