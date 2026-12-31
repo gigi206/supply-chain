@@ -1,0 +1,4 @@
+## loki, début 2026-12-31T16:05:09Z, 31eaa05d
+OK   R-9, manifestes sous builds/vsa/sample-app : poc-replay=1 201
+       2026-12-31T16:04:52Z poc-replay /v2/builds/vsa/sample-app/manifests/sha256:627ef3ee323b5d8b9294da39ac4ad2079e5b4a7ff3c058f8f760fdeca1c79ea3 201
+## loki, fin 2026-12-31T16:05:09Z : 1 contrôles, 0 écart(s)

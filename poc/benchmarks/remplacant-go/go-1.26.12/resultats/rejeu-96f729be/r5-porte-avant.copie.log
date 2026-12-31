@@ -1,0 +1,13 @@
+# preuves.sh reelle, 2026-12-31T16:04:20Z
+## passage avant ; image builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+referrers de l'image : builds/sample-app 0 ; builds/vsa/sample-app 1
+enveloppes de Chains sur l'image : 6
+VERDICT|reelle-avant|true||trusted_task.tagged|5|ok|6/6 enveloppe(s) couverte(s), 6 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app ; cosign : no matching attestations: |ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app
+    COUVERTE|signature 458e8a64ed1c7edf
+    COUVERTE|signature 80a8c3c307b98e7b
+    COUVERTE|signature 3e5ce2a6ff0622a5
+    COUVERTE|signature 764d1a3845e3cc5f
+    COUVERTE|signature 5a082b4d9434e9dd
+    COUVERTE|signature 2fc42a5e8027adec
+OK   ec admet l'image réelle (aucune violation)
+OK   contrôle 9 : ok (6/6 enveloppe(s) couverte(s), 6 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles)

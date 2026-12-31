@@ -1,0 +1,56 @@
+## pousser, début 2026-12-31T16:04:48Z, 31eaa05d
+accord du propriétaire : « Oui »
+     clone au commit poussé 214d44c2
+OK   VSA de l'image dans Zot, avant : 0
+     DEPUIS=1798733088
+     # replay.sh pousser_vsa, 2026-12-31T16:04:48Z, IMAGE 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 INVOCATION 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8
+     bundle archivé, clé de VSA (hôte) : code 0 ; Verified OK
+     OK   verify-blob-attestation (hôte) : aucune connexion hors de Zot (0 connect())
+     referrers de l'image dans builds/sample-app, avant : 0
+     sujet : {"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": "sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911", "size": 556}
+     blob du bundle poussé
+     config vide poussée
+     Digest: sha256:627ef3ee323b5d8b9294da39ac4ad2079e5b4a7ff3c058f8f760fdeca1c79ea3
+     ## relecture anonyme
+     referrers de l'image dans builds/vsa/sample-app : [('application/vnd.dev.sigstore.bundle.v0.3+json', 'sha256:627ef3ee323b5d8b9294da39ac4ad2079e5b4a7ff3c058f8f760fdeca1c79ea3')]
+     étiquettes de builds/vsa/sample-app : {"name":"builds/vsa/sample-app","tags":[]}
+     referrers de l'image dans builds/sample-app, après : 0
+     manifeste poussé : sha256:627ef3ee323b5d8b9294da39ac4ad2079e5b4a7ff3c058f8f760fdeca1c79ea3
+OK   replay.sh pousser_vsa : code, KO : 0 0
+OK   VSA de l'image dans Zot, après : 1
+     # replay.sh porte_apres, 2026-12-31T16:04:52Z, IMAGE 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 INVOCATION 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8
+     # preuves.sh reelle, 2026-12-31T16:04:52Z
+     ## passage apres ; image builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+     referrers de l'image : builds/sample-app 0 ; builds/vsa/sample-app 1
+     enveloppes de Chains sur l'image : 6
+     VERDICT|reelle-apres|true||trusted_task.tagged|3|ok|6/6 enveloppe(s) couverte(s), 6 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app|ok|2 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app
+         COUVERTE|signature 458e8a64ed1c7edf
+         COUVERTE|signature 80a8c3c307b98e7b
+         COUVERTE|signature 3e5ce2a6ff0622a5
+         COUVERTE|signature 764d1a3845e3cc5f
+         COUVERTE|signature 5a082b4d9434e9dd
+         COUVERTE|signature 2fc42a5e8027adec
+     OK   ec admet l'image réelle (aucune violation)
+     OK   contrôle 9 : ok (6/6 enveloppe(s) couverte(s), 6 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles)
+     ## comparaison avec le passage avant le push
+     avant : true||trusted_task.tagged|ok|6/6 enveloppe(s) couverte(s), 6 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles
+     après : true||trusted_task.tagged|ok|6/6 enveloppe(s) couverte(s), 6 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles
+     OK   même verdict de la porte avant et après le push de la VSA
+OK   replay.sh porte_apres : code, KO : 0 0
+OK   image jugée : builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+OK   R-7, ec, horodatage, contrôle 6 : true|ok|ok|1/1
+OK   R-7, même verdict : 1
+     # replay.sh lire_vsa, 2026-12-31T16:05:07Z, IMAGE 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 INVOCATION 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8
+     OK   VSA par COSIGN_REPOSITORY, clé de VSA : accepte (1 vérifiée(s) ; )
+     OK   VSA par COSIGN_REPOSITORY, clé de VSA : aucune connexion hors de Zot (1 connect())
+     OK   N3 : VSA par COSIGN_REPOSITORY, clé de Chains : refus (0 vérifiée(s) ; Error: no matching attestations: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0)
+     OK   N3 : VSA par COSIGN_REPOSITORY, clé de Chains : aucune connexion hors de Zot (1 connect())
+     OK   N3 : provenance (tag .att), clé de VSA : refus (0 vérifiée(s) ; Error: no matching attestations: accepted signatures do not match threshold, Found: 0, Expected 1)
+     OK   N3 : provenance (tag .att), clé de VSA : aucune connexion hors de Zot (1 connect())
+     OK   témoin : provenance (tag .att), clé de Chains : accepte (6 vérifiée(s) ; )
+     OK   témoin : provenance (tag .att), clé de Chains : aucune connexion hors de Zot (1 connect())
+     OK   témoin : signature d'image, clé de Chains : accepte (0 vérifiée(s) ; )
+     OK   témoin : signature d'image, clé de Chains : aucune connexion hors de Zot (1 connect())
+OK   replay.sh lire_vsa : code, KO : 0 0
+OK   R-8, lectures : 10
+## pousser, fin 2026-12-31T16:05:08Z : 9 contrôles, 0 écart(s)

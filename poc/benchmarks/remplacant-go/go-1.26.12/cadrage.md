@@ -836,6 +836,21 @@ Aucune autre brique n'emploie ces dossiers (cherché dans les scripts de la prin
 - **Étape 3 relue dans le vrai code** (`politique.sh:1333`, `preuves.sh:2853`), après l'erreur ci-dessus : elle ne lit ni OpenBao ni aucun secret, sauf `zot-poc-replay.password` à la publication et `controle.key` pour Loki.
   Elle supprime et recrée les Jobs `porte-reelle-avant` et `porte-reelle-apres`. Limite d'affichage : `referrers()` compte les VSA d'`APP_DIGEST` (`f5e6bcb0`), pas de `96f729be` ; le pilote compte celles de `96f729be` lui-même (`vsa_zot`).
 
+### Étape 3 jouée le 31/12, accord « Oui » : VSA publiée
+| Étape | Journal | Résultat |
+|---|---|---|
+| allumage 16:01:20Z, OpenBao resté scellé | [allumage](resultats/rejeu-publication-allumage.log) | 3 nœuds, Cilium, Alloy relancé |
+| `porte`, 16:04:19 à 16:04:37Z | [porte](resultats/rejeu-porte.log) | 5 contrôles, 0 écart |
+| `pousser`, 16:04:48 à 16:05:08Z | [publication](resultats/rejeu-pousser.log) | 9 contrôles, 0 écart |
+| `loki`, 16:05:09Z | [loki](resultats/rejeu-loki.log) | 1 contrôle, 0 écart |
+| extinction, finie à 16:07:15Z | [extinction](resultats/rejeu-publication-extinction.log) | aucune VM allumée |
+
+- **R-6 tenue** : avant, `ec` et horodatage acceptent, contrôle 6 en `refus`, 0 VSA sur 0.
+- **R-7 tenue** : après, même verdict de `ec`, **contrôle 6 `ok`, 1 VSA sur 1**. La porte accepte donc `96f729be` sur ses quatre contrôles (`ec`, horodatage, VSA, scan).
+- **R-8 tenue** (10 lectures, clés croisées refusées) ; **R-9 tenue** : un seul manifeste écrit, `builds/vsa/sample-app@627ef3ee…`, par `poc-replay` à 16:04:52Z.
+- **Mesuré** : la porte juge avec OpenBao scellé. Le [manifeste](resultats/rejeu-96f729be/r5-vsa-manifeste.json) existe, I8 peut donc être préparée en entier.
+- L'allumage prévu à 16:00:30Z manquait de mémoire à 15:15Z (constructions en échec d'une autre session, arrêtées par elle) ; réglé avant l'heure.
+
 ## I8 : épinglages de la principale, préparation à sec (prédictions écrites à 2026-12-31T09:24:43Z, avant le script)
 
 But : que les scripts de la principale désignent `96f729be` au lieu de `f5e6bcb0`. Rien n'est écrit sur la principale : `preparer-i8.sh` construit un seul correctif dans un clone jetable.
