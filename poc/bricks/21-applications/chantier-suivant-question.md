@@ -10,12 +10,13 @@
 
 ## Les options
 
-### 1. Deuxième application, avec une recette générique
+### 1. Deuxième application
 
-- **Ce que cela apporte** : l'exigence « n'importe quel projet dans n'importe quel langage » n'est pas démontrée par caddy, dont la recette et les outils de rejeu ont été adaptés de ceux de `sample-app`. Une deuxième application dit si une tâche commune et une règle de porte qui compare la recette à la déclaration peuvent remplacer ces copies. C'est la réserve 1 de la brique 21, et en partie la 2.
-- **Premier pas, à sec** : une note de cadrage. Elle propose l'application (langage et format), le dessin de la recette générique, une estimation et un seuil, à valider avant toute construction.
+- **Ce que cela apporte** : l'exigence « n'importe quel projet dans n'importe quel langage » n'est pas démontrée par caddy, dont la recette et les outils de rejeu ont été adaptés de ceux de `sample-app`. Une deuxième application est aussi le moment que le propriétaire a fixé pour rouvrir les choix 2 et 6.
+- **Premier pas, à sec** : une note de cadrage. Elle repose les choix 2 et 6 au propriétaire, propose l'application (langage et format), une estimation et un seuil. Une piste, pas un acquis : une tâche commune, avec une règle de porte qui compare la recette à la déclaration (réserves 1 et 2 de la brique 21).
+- **Forme** : une brique neuve, avec son estimation et son seuil à valider. La 21 reste close.
 - **Limite connue** : la tâche en service qui fige les dépendances n'admet que Go et npm. Un autre langage pose la question de l'outil (Hermeto ou closure), qui touche l'autre session.
-- **Risque** : modifier la règle de la porte et des tâches signées. Rien de tel dans le premier pas.
+- **Risque** : selon le choix 2, modifier la règle de la porte et des tâches signées. Rien de tel dans le premier pas.
 
 ### 2. Brique 12 : sauvegarde et restauration
 
@@ -31,8 +32,16 @@
 
 ## Recommandation : 1
 
-Elle attaque l'exigence la moins démontrée du PoC, et prépare Traefik : avec une recette commune, il ne demanderait pas une troisième série de copies. Son premier pas ne dépend de personne.
+Elle vise une exigence que le bilan de la 21 dit non démontrée. Trois points ont été renvoyés à la deuxième application. Son premier pas est à sec et ne dépend pas de l'autre session.
 
-Répondre 1 n'ouvre que la note de cadrage. Ni construction, ni téléchargement, ni objet dans le cluster.
+## Question
+
+« Quel chantier ouvre-t-on : une deuxième application (1), la brique 12 (2), ou Traefik (3) ? »
+
+Répondre 1 n'ouvre que la note de cadrage. Ni construction, ni téléchargement, ni objet dans le cluster. Un simple « Continue » ne vaut pas le choix 1.
+
+**Réponse** : en attente.
 
 Non proposés, car rangés ou clos par le propriétaire : 13b, AlmaLinux 9, CentOS Stream 10, EL8, Konflux, reconstruction récursive, Keycloak, Dependency-Track, GUAC, Argo.
+
+*Relue par le conseiller après le premier commit de cette fiche (`372f1756`) ; les retouches qui ont suivi ne sont pas relues.*
