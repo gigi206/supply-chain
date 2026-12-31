@@ -85,7 +85,7 @@ Posé après le choix 2. Avis sans mesure, fait de lectures :
 2. **Le scan serait probablement aveugle.** Le nom valkey n'apparaît pas dans le binaire de Syft 1.38.0, et un programme C n'a pas de liste de modules comme Go. Les bibliothèques copiées dans son dépôt (jemalloc, Lua) auraient le même défaut. C'est le choix 6 qui revient. Le [script de scan](../07a-sbom-grype/politique/scanner.sh) refuse un artefact où il ne trouve aucun paquet versionné : valkey seul dans une image vide serait probablement **refusé**. Sur une base Debian, il passerait grâce aux paquets de la base, **sans que valkey soit vu**. Lu, non mesuré.
    - **Ce qui le rendrait visible, mesuré le 31/12** avec Grype 0.104.1, hors ligne, base du 30/11 ([script](valkey-grype.py), [journal](resultats/valkey-grype.log)) : un composant valkey 8.0.0 écrit à la main donne 19 à 21 avis s'il porte un CPE, 22 avec la purl `bitnami`, **0 avec une purl `github` ou `generic`**. Un nom et une version ne suffisent donc pas.
    - **Limites** : ce composant serait inscrit depuis la déclaration, pas observé dans l'image. Il faudrait retoucher `scanner.sh`, qui sert à tous les scans planifiés. Que ses étapes gardent le CPE n'est pas vérifié. La version 9.2.1 donne 0 avis dans cette base.
-3. **L'image de build** : `sbuild-debian13` (`627a3614`), poussée dans Zot par la 06, est aussi sur l'hôte, empreintes relues le 31/12. Elle contient gcc, make et python3 (`paquets.txt` de la 06), que le Makefile de valkey cherche. Suffit-elle ? Non essayé.
+3. **L'image de build** : `sbuild-debian13` (`627a3614`), poussée dans Zot par la 06, est aussi sur l'hôte, empreintes relues le 31/12. **Correction du 31/12 : elle ne convient pas.** Cette note disait qu'elle contient gcc et make ; `gcc` est en fait dans une archive rangée dans l'image, et l'image est trop grosse pour la tâche. L'étape B en a tiré une image faite de cette seule archive (gcc 14, make, sans python3) : [résultats](resultats/b-resultats.md). Suffit-elle à valkey ? Non essayé.
 4. **L'image d'exécution.** caddy tient seul dans une image vide (`FROM scratch`). valkey, en C, demande un lien statique ou une image de base avec la glibc, à épingler et à tenir à jour. Non essayé.
 
 Deux autres risques, lus dans les Makefile tirés le 10/12 (branche de développement, pas une version publiée) :
@@ -123,6 +123,10 @@ Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile au
 
 **Hors du seuil, à inscrire comme réserves** : cargo, pip et npm ; les bibliothèques copiées dans le dépôt de valkey (jemalloc, Lua et autres), que le scan ne verra sans doute pas ; les tests de valkey ; TLS ; rpm et deb.
 
+## Avancement
+
+**Étape B faite le 31/12/2026**, sur l'hôte, sans réseau ([résultats](resultats/b-resultats.md)). La règle refuse sur les provenances une image d'une autre recette que celle déclarée ; la tâche commune redonne caddy au bit près (`df740531`) ; une application sans fermeture passe, et elle seule. Rien n'est appliqué ni signé. Restent à prouver à l'étape D : Tekton, Kata et la vraie porte.
+
 ## Étapes et estimation (validées le 31/12/2026)
 
 | Étape | Contenu | Accords à demander | Effort |
@@ -130,7 +134,7 @@ Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile au
 | A | Cette note, les choix | Les choix | 1 h |
 | B | Règles de la porte (recette liée, aucune fermeture externe) et tâche commune sur l'hôte, caddy en témoin. Les essais lisent des copies d'exemple, pas `applications/caddy.json`, qui est en vigueur | Aucun : local, sans réseau (image de build de caddy présente, empreintes relues) | 4 h |
 | C | valkey sur l'hôte : recette, image d'exécution, version au SBOM, deux constructions identiques | Téléchargement des sources ; image de base d'exécution, sauf lien statique ou base déjà produite par la plateforme | 3 h |
-| D | Forgejo, pod d'essai, signature, politique, construction | VM, lecture de qui peut créer un TaskRun (condition 1 du choix 2), signature, pose dans le cluster, écritures dans Zot | 4 h |
+| D | Forgejo, pod d'essai, signature, politique, construction | VM, lecture de qui peut créer un TaskRun (condition 1 du choix 2), signature des deux tâches communes, pose dans le cluster, écritures dans Zot (image de build pour le C comprise) | 4 h |
 | E | Outils de rejeu, scan, rejeu, VSA, porte, refus, bilan | VM, descellement, retouche du script de scan en service, publication de la VSA | 6 h |
 
 Total : **18 h d'effort, soit environ 0,45 pw** ; décision du propriétaire au-delà de 36 h. Même méthode que la 21 (écarts d'au plus une heure entre commits). Seul repère : caddy, 8,0 h relevées pour 28 h estimées. **Confiance faible** : la règle, le langage et la version au scan sont neufs.
