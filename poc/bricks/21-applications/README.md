@@ -68,7 +68,7 @@ Choisir (a) ne ferme pas (b) : le format du fichier serait le même.
 
 **Tranché : (a)**, une tâche signée par application, pour la première (« Suis l'advisor », verbatim, 2026-12-29T15:49:50Z ; l'avis du conseiller, demandé par le propriétaire, venait de lui être rapporté). Cet accord fixe le principe : il n'autorise ni signature, ni tâche, ni allumage des VM.
 
-**À rouvrir** à la deuxième application, ou au plus tard quand les ressources Kubernetes et le contrôleur arrivent : le coût de (a), par application et par montée de Go, ne tient pas face à l'exigence « n'importe quel projet dans n'importe quel langage ». Une fois sa règle de porte écrite, (b) serait aussi la seule des deux à lier la recette à l'application.
+**À rouvrir** à la deuxième application, ou au plus tard quand les ressources Kubernetes et le contrôleur arrivent : le coût de (a), par application et par montée de Go, ne tient pas face à l'exigence « n'importe quel projet dans n'importe quel langage ». Une fois sa règle de porte écrite, (b) serait aussi la seule des deux à lier la recette à l'application. *Note du 31/12/2026* : inexact, une règle peut aussi lier avec (a) ; voir le [cadrage de la deuxième application](../22-deuxieme-application/README.md).
 
 **Deux vérifications attachées à ce choix** :
 

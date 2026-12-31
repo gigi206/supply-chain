@@ -40,7 +40,7 @@ Elle vise une exigence que le bilan de la 21 dit non démontrée. Trois points o
 
 Répondre 1 n'ouvre que la note de cadrage. Ni construction, ni téléchargement, ni objet dans le cluster. Un simple « Continue » ne vaut pas le choix 1.
 
-**Réponse** : en attente.
+**Réponse** : « 1 », verbatim (2026-12-31T11:04:33Z) : [note de cadrage](../22-deuxieme-application/README.md).
 
 Non proposés, car rangés ou clos par le propriétaire : 13b, AlmaLinux 9, CentOS Stream 10, EL8, Konflux, reconstruction récursive, Keycloak, Dependency-Track, GUAC, Argo.
 
