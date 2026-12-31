@@ -114,6 +114,8 @@ Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile au
 
 À poser à la fin de l'étape B. Avis : outils communs, sinon le coût par application reste.
 
+**Décision du propriétaire : outils communs**, « 1 », verbatim (2026-12-31T15:33:39Z), à la question « Veux-tu des outils de rejeu communs (1, recommandé) ou une copie de plus pour valkey (2) ? ». Les cinq conditions du conseiller, dont le repli, sont dans les [résultats de l'étape B](resultats/b-resultats.md). À écrire à l'étape E.
+
 ## Seuil (validé le 31/12/2026)
 
 1. **valkey construit, admis, rejoué.** Une version publiée de valkey est construite en image par la plateforme depuis une déclaration approuvée avant, sans modifier son code. Le scan voit valkey : son SBOM le nomme sous une forme pour laquelle Grype rend au moins un avis quand la version est ancienne (témoin positif). La porte l'admet avec tous ses contrôles. L'image est rejouée au bit près dans le domaine de replay. Le propriétaire a levé le délai de 24 h pour cette brique ; la règle du projet ne change pas pour le reste.
