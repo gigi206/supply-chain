@@ -69,23 +69,26 @@ En cas d'échec, le choix est reposé.
 
 ### Ensuite : quelle application
 
-À poser après le choix 2. Avis à ce stade, sans mesure :
+Posé après le choix 2. Avis sans mesure, fait de lectures :
 
 | Candidat | Ce qu'il apprendrait | Ce qui manque |
 |---|---|---|
-| **valkey** (C) | Un autre langage que Go, sans gestionnaire de dépendances : ses bibliothèques sont dans son dépôt | Trois points neufs : voir plus bas |
-| ripgrep (Rust) | Un autre langage, avec un gestionnaire de dépendances | L'outil : le type cargo n'est ni activé ni mesuré, et le choix entre Hermeto et closure touche l'autre session. Une image de build Rust |
+| **valkey** (C) | Un autre langage que Go, sans gestionnaire de dépendances : ses bibliothèques sont dans son dépôt | Quatre points neufs : voir plus bas |
+| ripgrep (Rust) | Un autre langage, avec un gestionnaire de dépendances | L'outil : le type cargo n'est ni activé ni mesuré, et le choix entre Hermeto et closure touche l'autre session. Une image de build Rust, à télécharger et à juger au doc 04. Une tâche et une pipeline de prefetch à signer |
 | httpie (Python) | Idem | Le type pip, ni activé ni mesuré. Une image de build Python |
 | prometheus (Go et npm) | Deux jeux de dépendances dans une application | Construire l'interface dans la plateforme ; `web/dist` de `sample-app` vient encore de l'hôte |
 | Une autre application Go | La tâche commune, au moindre prix | Rien de connu, mais n'apprend rien sur les langages |
 
-**valkey pose trois questions que Go cachait** :
+**valkey pose quatre questions que Go cachait** :
 
-1. **La porte refuse toute construction sans fermeture de dépendances** (`porte.fermeture_plateforme`). Il faudra pouvoir déclarer « aucune dépendance », et le prouver plutôt que l'affirmer.
-2. **Le scan serait probablement aveugle.** Le nom valkey n'apparaît pas dans le binaire de Syft 1.38.0, et un programme C n'a pas de liste de modules comme Go. Les bibliothèques copiées dans son dépôt (jemalloc, Lua) auraient le même défaut. C'est le choix 6 qui revient.
+1. **La porte refuse toute construction sans fermeture de dépendances** (`porte.fermeture_plateforme`). Il faudra pouvoir déclarer « aucune dépendance », et le prouver plutôt que l'affirmer. La forme « aucune dépendance » viendrait de la déclaration approuvée, jamais d'un paramètre de qui lance ; elle serait posée avec la règle du choix 2, dans le même changement de politique. **ripgrep et httpie touchent la même règle** : elle ne connaît que `gomod` et `deb` (`_attendues` de [porte.rego](../08-trust-plane/politique/porte/porte.rego)).
+2. **Le scan serait probablement aveugle.** Le nom valkey n'apparaît pas dans le binaire de Syft 1.38.0, et un programme C n'a pas de liste de modules comme Go. Les bibliothèques copiées dans son dépôt (jemalloc, Lua) auraient le même défaut. C'est le choix 6 qui revient. Le [script de scan](../07a-sbom-grype/politique/scanner.sh) refuse un artefact où il ne trouve aucun paquet versionné : valkey seul dans une image vide serait probablement **refusé**. Sur une base Debian, il passerait grâce aux paquets de la base, **sans que valkey soit vu**. Lu, non mesuré.
 3. **L'image de build** : `sbuild-debian13`, poussée dans Zot par la 06 (présence non relue), contient gcc, make et python3 (`paquets.txt` de la 06), que le Makefile de valkey cherche. Suffit-elle ? Non essayé.
+4. **L'image d'exécution.** caddy tient seul dans une image vide (`FROM scratch`). valkey, en C, demande un lien statique ou une image de base avec la glibc, à épingler et à tenir à jour. Non essayé.
 
-Ce qui départage : veut-on montrer un gestionnaire de dépendances de plus (ripgrep, donc l'outil de l'autre session), ou un langage sans fermeture (valkey, donc une seconde règle de porte et un scan à traiter) ?
+**Avis : valkey**, pour son prix et non pour la règle de porte, que ripgrep et httpie touchent aussi. ripgrep ajouterait une tâche de prefetch à signer, une image Rust à télécharger et à juger, et un choix d'outil qui touche l'autre session.
+
+**Limite à accepter avec valkey** : il prouve un autre langage et la recette en paramètre, pas un autre gestionnaire de dépendances. cargo, pip et npm resteraient non prouvés face à l'exigence du 10/11.
 
 ### Choix 6, rouvert : la version visible au scan
 
@@ -106,7 +109,7 @@ Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile au
 2. La **même** tâche reconstruit caddy au bit près (`df740531`), sur l'hôte puis en pod d'essai, sans rien publier : une construction publiée ajouterait à cette image une provenance neuve, que la porte jugerait à la place de l'ancienne. Aucune tâche n'est signée pour la seule deuxième application.
 3. La vraie porte refuse une image réellement construite avec une recette autre que celle de la déclaration. C'est ce qui manquait à la 21 ; l'essai demande une pipeline signée, sous un nom d'essai, dont le bundle est retiré de Zot ensuite, sous accord. Les autres refus (recette modifiée, image de build non déclarée) sont mesurés sur les règles. `sample-app` reste admise par la vraie porte.
 
-Le point 1 suppose un choix d'application qui n'est pas fait. Si une application Go est retenue, il est à réécrire.
+Le point 1 est à réécrire pour l'application retenue. À y ajouter : **le SBOM montre l'application et sa version** ; sans cela, la porte pourrait l'admettre sur un scan qui ne la voit pas.
 
 ## Étapes et estimation (à valider)
 
@@ -128,4 +131,4 @@ Total : **18 h d'effort, soit environ 0,45 pw** ; décision du propriétaire au-
 - Choix entre Hermeto et closure.
 - Migration de `sample-app` vers la tâche commune : à voir après le bilan.
 
-*Relue par le conseiller après `4a0360ff`, après `be80e1fb` (choix 2 refondu), puis en entier après `4f5275ff`. Seul l'ajout de ses deux conditions, au choix 2, n'est pas relu.*
+*Relue par le conseiller après `4a0360ff`, après `be80e1fb` (choix 2 refondu), puis en entier après `4f5275ff`. L'avis sur l'application a été relu après `6173d4f2`, puis corrigé selon ses remarques ; ces corrections, les deux conditions et la décision du choix 2 ne sont pas relues.*
