@@ -898,3 +898,9 @@ Le fichier produit est un brouillon (il porte « accord non donné ») : à refa
 - Les tâches de caddy (`37f0d395`, `3883ee29`) restent dans la liste revue. L'image de caddy en place n'est pas touchée ; non mesuré après I8.
 
 **Après I8, la liste du dépôt aura une référence de plus que celle du cluster** (`publier-essai@ec4b9a4b`), jusqu'à une pose sous accord. Seuls les essais emploient cette tâche.
+
+**Relu après avis du conseiller (31/12), sans rien lancer** :
+- **La re-poussée de la VSA au rejeu de zéro n'est pas gênée par les journaux archivés** : `rejeu.sh:256` pose `JALON=rejeu-<lib>-r5`, un nom à part, alors que `replay.sh` ne refuse qu'un journal du même nom. Le dossier suit celui de
+  `f5e6bcb0`, déjà rejoué une fois (`rejeu-go-amont-1-reprise-2-r5-pousser_vsa.log`), sous-dossiers `porte-avant` et `porte-apres` compris. Le sha256 du manifeste archivé est bien `627ef3ee…`. Lu, pas joué pour `96f729be`.
+- **E-6 ne couvrait que les briques 08, 10, 07a et 06.** Dans les autres, les anciens digests restent, et I8 n'y touche pas : la 07c et la 07d (mesures et rejeux datés), la 20 (`releve-zot.sh` garde aussi les attentes sur `f5e6bcb0`),
+  la 21 et la 22 (caddy, ses bancs et leurs témoins, à l'autre session). Aucun de ces fichiers de la 21 et de la 22 n'est appelé par `rejeu.sh`.
