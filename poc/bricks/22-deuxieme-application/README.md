@@ -67,7 +67,7 @@ En cas d'échec, le choix est reposé.
 1. **Avant de signer la tâche commune (étape D)**, relire dans le cluster qui peut créer un TaskRun dans `builds`. Cette lecture se demande. Dans les fichiers, les opérateurs n'ont que la lecture ([droits](../08-trust-plane/politique/droits.yaml)), et la clé qui signe les tâches est sur l'hôte, chez l'administrateur. Celui qui pourrait lancer ce TaskRun peut donc déjà signer une tâche : (b) ne lui ouvre rien de neuf. Lu, non mesuré.
 2. **À l'étape B, essayer d'abord la comparaison des paramètres de la tâche** (recette et image de build) dans la provenance, plutôt que l'empreinte de la pipeline. Elle devrait juger de la même façon une pipeline et un TaskRun direct ; l'empreinte de la pipeline ne couvrirait pas le second. À prouver sur l'hôte.
 
-### Ensuite : quelle application
+### Quelle application : valkey
 
 Posé après le choix 2. Avis sans mesure, fait de lectures :
 
@@ -86,13 +86,22 @@ Posé après le choix 2. Avis sans mesure, fait de lectures :
 3. **L'image de build** : `sbuild-debian13`, poussée dans Zot par la 06 (présence non relue), contient gcc, make et python3 (`paquets.txt` de la 06), que le Makefile de valkey cherche. Suffit-elle ? Non essayé.
 4. **L'image d'exécution.** caddy tient seul dans une image vide (`FROM scratch`). valkey, en C, demande un lien statique ou une image de base avec la glibc, à épingler et à tenir à jour. Non essayé.
 
+Deux autres risques, lus dans les Makefile tirés le 10/12 (branche de développement, pas une version publiée) :
+
+- **Reproductibilité** : `src/Makefile` lance `mkreleasehdr.sh`, qui écrit un en-tête de version. Ce script n'est pas dans le cache : à lire à l'étape C, pour savoir s'il inscrit la machine ou la date.
+- **Réseau** : `deps/Makefile` lance un `git clone` (gtest-parallel) pour les tests. La construction n'en a pas besoin ; la recette ne doit pas appeler cette cible.
+
+Périmètre de l'essai : le serveur et ses outils, options par défaut du Makefile, donc sans TLS, sans systemd et sans zstd. La suite de tests de valkey n'est pas jouée ; un démarrage et une commande `PING` tiennent lieu d'essai. Le fichier source n'est jamais modifié : ce qu'il faut régler passe par la recette.
+
+**Décision du propriétaire : valkey**, « 1 », verbatim (2026-12-31T14:05:25Z), à la question « Quelle deuxième application veux-tu : valkey (1, recommandé), ripgrep (2), httpie (3), prometheus (4) ou une autre application Go (5) ? ». Elle n'autorise aucun téléchargement.
+
 **Avis : valkey**, pour son prix et non pour la règle de porte, que ripgrep et httpie touchent aussi. ripgrep ajouterait une tâche de prefetch à signer, une image Rust à télécharger et à juger, et un choix d'outil qui touche l'autre session.
 
 **Limite à accepter avec valkey** : il prouve un autre langage et la recette en paramètre, pas un autre gestionnaire de dépendances. cargo, pip et npm resteraient non prouvés face à l'exigence du 10/11.
 
 ### Choix 6, rouvert : la version visible au scan
 
-À poser avec l'application retenue. Pour du C, inscrire la version dans la recette ne suffit sans doute pas. Piste : la déclarer, vérifier qu'elle est le tag du commit construit, et refuser une image dont le SBOM ne montre pas l'application.
+À poser à la fin de l'étape C, quand on saura ce que Syft voit de valkey. Pour du C, inscrire la version dans la recette ne suffit sans doute pas. Piste : la déclarer, vérifier qu'elle est le tag du commit construit, et refuser une image dont le SBOM ne montre pas l'application.
 
 ### Rejeu : des outils communs, ou une copie de plus
 
@@ -105,19 +114,20 @@ Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile au
 
 ## Seuil proposé (à valider)
 
-1. Une deuxième application réelle, dans un autre langage que Go, est construite en image par la plateforme depuis une déclaration approuvée avant, admise par la porte avec tous ses contrôles, et rejouée au bit près dans le domaine de replay, 24 h au moins après.
-2. La **même** tâche reconstruit caddy au bit près (`df740531`), sur l'hôte puis en pod d'essai, sans rien publier : une construction publiée ajouterait à cette image une provenance neuve, que la porte jugerait à la place de l'ancienne. Aucune tâche n'est signée pour la seule deuxième application.
-3. La vraie porte refuse une image réellement construite avec une recette autre que celle de la déclaration. C'est ce qui manquait à la 21 ; l'essai demande une pipeline signée, sous un nom d'essai, dont le bundle est retiré de Zot ensuite, sous accord. Les autres refus (recette modifiée, image de build non déclarée) sont mesurés sur les règles. `sample-app` reste admise par la vraie porte.
+1. **valkey construit, admis, rejoué.** Une version publiée de valkey est construite en image par la plateforme depuis une déclaration approuvée avant, sans modifier son code. Le SBOM de l'image montre valkey et sa version. La porte l'admet avec tous ses contrôles. L'image est rejouée au bit près dans le domaine de replay, 24 h au moins après.
+2. **Une seule tâche pour les deux applications.** La tâche commune reconstruit caddy au bit près (`df740531`), sur l'hôte puis en pod d'essai, sans rien publier : une construction publiée ajouterait à cette image une provenance neuve, que la porte jugerait à la place de l'ancienne. Aucune tâche n'est signée pour valkey seul.
+3. **La recette est liée à l'application.** La vraie porte refuse une image réellement construite avec une recette autre que celle de la déclaration. C'est ce qui manquait à la 21 ; l'essai demande une pipeline signée, sous un nom d'essai, dont le bundle est retiré de Zot ensuite, sous accord. `sample-app` reste admise par la vraie porte.
+4. **« Aucune dépendance » n'ouvre pas de trou.** Mesuré sur les règles : une application qui a une fermeture et ne la donne pas reste refusée ; seule une application déclarée sans dépendance passe sans fermeture. Les autres refus (recette modifiée, image de build non déclarée) sont mesurés de la même façon.
 
-Le point 1 est à réécrire pour l'application retenue. À y ajouter : **le SBOM montre l'application et sa version** ; sans cela, la porte pourrait l'admettre sur un scan qui ne la voit pas.
+**Hors du seuil, à inscrire comme réserves** : cargo, pip et npm ; les bibliothèques copiées dans le dépôt de valkey (jemalloc, Lua et autres), que le scan ne verra sans doute pas ; les tests de valkey ; TLS ; rpm et deb.
 
 ## Étapes et estimation (à valider)
 
 | Étape | Contenu | Accords à demander | Effort |
 |---|---|---|---|
 | A | Cette note, les choix | Les choix | 1 h |
-| B | Règle de la porte et tâche commune sur l'hôte, caddy en témoin. Les essais lisent des copies d'exemple, pas `applications/caddy.json`, qui est en vigueur | Aucun : local, sans réseau | 4 h |
-| C | Deuxième application sur l'hôte | Téléchargement des sources | 3 h |
+| B | Règles de la porte (recette liée, aucune dépendance) et tâche commune sur l'hôte, caddy en témoin. Les essais lisent des copies d'exemple, pas `applications/caddy.json`, qui est en vigueur | Aucun : local, sans réseau | 4 h |
+| C | valkey sur l'hôte : recette, image d'exécution, version au SBOM, deux constructions identiques | Téléchargement des sources | 3 h |
 | D | Forgejo, pod d'essai, signature, politique, construction | VM, signature, pose dans le cluster, écritures dans Zot | 4 h |
 | E | Outils de rejeu, scan, rejeu après 24 h, VSA, porte, refus, bilan | VM, descellement, publication de la VSA | 6 h |
 
