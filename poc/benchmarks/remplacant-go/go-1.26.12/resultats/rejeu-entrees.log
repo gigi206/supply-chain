@@ -1,0 +1,93 @@
+## entrees, début 2026-12-31T09:21:49Z, 03fd82ae
+accord du propriétaire : « Oui »
+     clone au commit poussé 214d44c2
+OK   place dans sc-replay : 4791 2117 Mo (libres, repris au départ) ; 1500 libres et 4500 en tout au moins : oui
+OK   archive Go dans le cache du domaine : 625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f
+     # replay.sh outils, 2026-12-31T09:21:52Z, IMAGE 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 INVOCATION 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8
+     ## empreintes vérifiées dans la VM
+     buildkit-v0.25.2.linux-amd64.tar.gz: OK
+     runc.amd64: OK
+     cosign-linux-amd64: OK
+     oras_1.3.6_linux_amd64.tar.gz: OK
+     go1.26.12.linux-amd64.tar.gz: OK
+     ## versions
+     buildctl github.com/moby/buildkit v0.25.2 dcc0fe5e96ae78919b30057d0804c52f13a2eb7e
+     buildkitd github.com/moby/buildkit v0.25.2 dcc0fe5e96ae78919b30057d0804c52f13a2eb7e
+     runc version 1.3.3
+     GitVersion:    v3.1.4
+     Version:        1.3.6
+     go version go1.26.12 linux/amd64
+OK   replay.sh outils : code, KO : 0 0
+OK   R-1, empreintes, version de Go : 5 go1.26.12 linux/amd64
+     # replay.sh transporter, 2026-12-31T09:21:58Z, IMAGE 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 INVOCATION 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8
+     copié : builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 -> sujet
+     copié : builds/sample-app:sha256-96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911.att -> att
+     copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-2fc42a5e8027adec -> bundle-2fc42a5e8027adec
+     copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-3e5ce2a6ff0622a5 -> bundle-3e5ce2a6ff0622a5
+     copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-458e8a64ed1c7edf -> bundle-458e8a64ed1c7edf
+     copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-5a082b4d9434e9dd -> bundle-5a082b4d9434e9dd
+     copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-764d1a3845e3cc5f -> bundle-764d1a3845e3cc5f
+     copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-80a8c3c307b98e7b -> bundle-80a8c3c307b98e7b
+     bundles horodatés de l'image : 6
+     copié : tekton/tasks/construire-image@sha256:d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41 -> construire-image
+     copié : plateforme/builder-go-voie-d@sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2 -> builder-go-voie-d
+     copié : builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd -> fermeture
+     copié : entrees/sample-app/web-dist@sha256:47f72275aa786c3c2d4393d7601e118fb2b1a17d928dca477f6dac89eb852bcb -> web-dist
+     bundle git : 8.0K
+     815d0fbebf2c43491e8ed7668ec36049e8538c6e6b4a4192f790c4004344c6a3  chains.pub
+     0d27011c17322405b46fbba73bb65c7773c093e14d38f66be4cd511a18f67600  tsa-chaine.pem
+     82d32c2783a619046433cf4228f211b89e52d07932414c81ecec048622a7a7af  sample-app.bundle
+     eda0fe010d219cb3819c22f0d8746c33526508ccffa555c3697b000b9245ca7a  verifier_entrees.py
+     taille dans la VM : 77M
+OK   replay.sh transporter : code, KO : 0 0
+OK   R-2, bundles : 6
+OK   R-2, entrées : builder-go-voie-d=c0499d43 construire-image=d55772f7 fermeture=74c265e7 web-dist=47f72275
+     # replay.sh verifier_entrees, 2026-12-31T09:22:00Z, IMAGE 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 INVOCATION 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8
+     eda0fe010d219cb3819c22f0d8746c33526508ccffa555c3697b000b9245ca7a  verifier_entrees.py
+     ## ancres de confiance (copiées depuis le dépôt)
+       815d0fbebf2c43491e8ed7668ec36049e8538c6e6b4a4192f790c4004344c6a3  chains.pub
+       0d27011c17322405b46fbba73bb65c7773c093e14d38f66be4cd511a18f67600  tsa-chaine.pem
+     OK   racine de confiance de la TSA construite dans la VM
+     OK   digest du sujet transporté : 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+     ## bundles horodatés : vérifiés hors réseau (clé de Chains, sujet, jeton de la TSA)
+     OK   bundle-2fc42a5e8027adec : vérifié ; invocationId 0aadd60f-c650-4d42-82df-b13f7ae8c5c8 ; jeton de la TSA : Dec 30 22:54:13 2026 GMT
+     OK   bundle-3e5ce2a6ff0622a5 : vérifié ; invocationId ba607d49-9b79-4efa-a9ac-3d6bcb24b7b6 ; jeton de la TSA : Dec 30 22:52:09 2026 GMT
+     OK   bundle-458e8a64ed1c7edf : vérifié ; invocationId f526ef6b-7d80-4133-945a-db01f4a311e7 ; jeton de la TSA : Dec 30 14:31:13 2026 GMT
+     OK   bundle-5a082b4d9434e9dd : vérifié ; invocationId e18b3faa-ccfa-4aee-adff-60b35303d1d5 ; jeton de la TSA : Dec 30 22:54:10 2026 GMT
+     OK   bundle-764d1a3845e3cc5f : vérifié ; invocationId 153dfe6e-96b6-4735-9616-6d4d90991073 ; jeton de la TSA : Dec 30 22:52:12 2026 GMT
+     OK   bundle-80a8c3c307b98e7b : vérifié ; invocationId 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8 ; jeton de la TSA : Dec 30 14:31:16 2026 GMT
+     bundles vérifiés : 6 sur 6
+     OK   provenance 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8 extraite d'un bundle vérifié
+     ## politique, section 1 (provenance vérifiée)
+     OK   _type https://in-toto.io/Statement/v1
+     OK   predicateType https://slsa.dev/provenance/v1
+     OK   builder.id https://supply-chain.example/builders/tekton-chains@v1
+     OK   buildType https://tekton.dev/chains/v2/slsa-tekton
+     OK   sujet = image rejouée
+     OK   entrée construire-image déclarée : {'sha256': 'd55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41'}
+     OK   entrée fermeture déclarée : {'sha256': '74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd'}
+     OK   entrée web-dist déclarée : {'sha256': '47f72275aa786c3c2d4393d7601e118fb2b1a17d928dca477f6dac89eb852bcb'}
+     OK   entrée builder-go-voie-d déclarée : {'sha256': 'c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2'}
+     OK   entrée sample-app.git déclarée : {'sha1': '6391fd437f26696847041be3226bbbf633f55a2f'}
+     ## digests des entrées transportées, recalculés
+     OK   construire-image : transporté d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41
+     OK   fermeture : transporté 74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+     OK   web-dist : transporté 47f72275aa786c3c2d4393d7601e118fb2b1a17d928dca477f6dac89eb852bcb
+     OK   builder-go-voie-d : transporté c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+     ## commit
+     OK   bundle git cohérent (git bundle verify, dans le dépôt cloné)
+     OK   commit de main 6391fd437f26696847041be3226bbbf633f55a2f
+     OK   arbre de travail extrait au commit déclaré, propre
+     ## recette (bundle construire-image vérifié)
+     OK   Dockerfile : sha256 d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619, contrôlé par la tâche : d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619
+     OK   options de buildctl : buildctl --addr unix:///tmp/run/bk.sock build --frontend dockerfile.v0 --no-cache --opt build-arg:SOURCE_DATE_EPOCH=0 --local context="$e/src" --local dockerfile=/tmp/df --opt filename=Dockerfile --oci-layout magasin="$e/builder" --opt context:builder=oci-layout://magasin@sha256:c0499d43b4b438dd95e18d9
+     RUN : ['RUN --network=none --mount=type=bind,from=deps,target=/deps \\']
+     ## version de Go de l'image de build déclarée (vérifiée)
+     OK   go1.26.12 ; toolchain du domaine : go1.26.12
+     ## heures du build
+     finishedOn signé : 2026-12-30T14:30:52Z ; jeton de la TSA : Dec 30 14:31:16 2026 GMT
+     ## bilan : 0 KO
+OK   replay.sh verifier_entrees : code, KO : 0 0
+OK   R-3, bundles, commit, bilan : 6 sur 6 6391fd437f26696847041be3226bbbf633f55a2f 0 KO
+OK   R-3, fin signée : 2026-12-30T14:30:52Z
+## entrees, fin 2026-12-31T09:22:02Z : 10 contrôles, 0 écart(s)
