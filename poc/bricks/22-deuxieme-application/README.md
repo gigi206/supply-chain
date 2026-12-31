@@ -60,7 +60,9 @@ Reste par application dans les trois cas : le miroir et le fork dans Forgejo, la
 
 En cas d'échec, le choix est reposé.
 
-**Deux conditions du conseiller** (relecture du 31/12, après `4f5275ff` ; avis (b) maintenu, choix non tranché par le propriétaire) :
+**Décision du propriétaire : (b)**, « 2 », verbatim (2026-12-31T12:39:56Z), à la question « Où veux-tu mettre la recette de chaque application : dans une tâche signée par application (1), dans la pipeline signée de l'application avec une tâche commune (2, recommandé), ou dans la déclaration seule (3) ? ». Elle fixe le principe : ni signature, ni politique du cluster, ni VM. Le choix 2 de la 21, (a), reste celui de caddy tant que la tâche commune n'est pas signée.
+
+**Deux conditions du conseiller** (relecture du 31/12, après `4f5275ff`), attachées à cette décision :
 
 1. **Avant de signer la tâche commune (étape D)**, relire dans le cluster qui peut créer un TaskRun dans `builds`. Cette lecture se demande. Dans les fichiers, les opérateurs n'ont que la lecture ([droits](../08-trust-plane/politique/droits.yaml)), et la clé qui signe les tâches est sur l'hôte, chez l'administrateur. Celui qui pourrait lancer ce TaskRun peut donc déjà signer une tâche : (b) ne lui ouvre rien de neuf. Lu, non mesuré.
 2. **À l'étape B, essayer d'abord la comparaison des paramètres de la tâche** (recette et image de build) dans la provenance, plutôt que l'empreinte de la pipeline. Elle devrait juger de la même façon une pipeline et un TaskRun direct ; l'empreinte de la pipeline ne couvrirait pas le second. À prouver sur l'hôte.
