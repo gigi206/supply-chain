@@ -91,7 +91,7 @@ Deux autres risques, lus dans les Makefile tirés le 10/12 (branche de développ
 - **Reproductibilité** : `src/Makefile` lance `mkreleasehdr.sh`, qui écrit un en-tête de version. Ce script n'est pas dans le cache : à lire à l'étape C, pour savoir s'il inscrit la machine ou la date.
 - **Réseau** : `deps/Makefile` lance un `git clone` (gtest-parallel) pour les tests. La construction n'en a pas besoin ; la recette ne doit pas appeler cette cible.
 
-Périmètre de l'essai : le serveur et ses outils, options par défaut du Makefile, donc sans TLS, sans systemd et sans zstd. La suite de tests de valkey n'est pas jouée ; un démarrage et une commande `PING` tiennent lieu d'essai. Le fichier source n'est jamais modifié : ce qu'il faut régler passe par la recette.
+Périmètre de l'essai : le serveur et ses outils, sans TLS, sans systemd et sans zstd. TLS et zstd sont absents par défaut ; systemd est cherché sur la machine de construction : la recette doit écrire `USE_SYSTEMD=no`. La suite de tests de valkey n'est pas jouée ; un démarrage et une commande `PING` tiennent lieu d'essai. Le code n'est jamais modifié : ce qu'il faut régler passe par la recette.
 
 **Décision du propriétaire : valkey**, « 1 », verbatim (2026-12-31T14:05:25Z), à la question « Quelle deuxième application veux-tu : valkey (1, recommandé), ripgrep (2), httpie (3), prometheus (4) ou une autre application Go (5) ? ». Elle n'autorise aucun téléchargement.
 
