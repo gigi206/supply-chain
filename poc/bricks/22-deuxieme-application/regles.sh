@@ -41,7 +41,7 @@ t=$(grep -c '^test_' porte_declaree_test.rego)
 ec opa test policy porte.rego porte_test.rego porte_declaree_test.rego taches.yml > ../tous.out 2>&1
 egal "règles neuves, tous les tests" "$(tail -1 ../tous.out)" "PASS: $((39 + t))/$((39 + t))"
 
-echo "## 2. mutations : chaque condition retirée ou changée tour à tour"
+echo "## 2. mutations : chaque condition retirée ou changée tour à tour (« survit » de la 22 : sans tâche attendue, la comparaison des tâches refuse aussi ; reste pour son message)"
 python3 -I - "$P08/../03-deps-closure/bascule.sh" "$P08/../06-deb-sbuild/deb/mutations-porte.txt" "$here/mutations-porte.txt" "$B/mutations.json" <<'PY'
 import json, re, sys
 b, d, m, sortie = sys.argv[1:]

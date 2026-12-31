@@ -152,9 +152,14 @@ test_aucune_pour_sample_app_refusee if {
 	"porte.fermeture_plateforme" in _codes(_verdict(ref, [_prov_appli([_prep_aucune, _cons_bonne, _pub])], _sans))
 }
 
-test_aucune_pour_un_deb_refusee if {
-	d := _tr("preparer-deb", _preparer_deb, [_r("CHAINS-GIT_URL", _git)])
-	"porte.fermeture_plateforme" in _codes_appli([_prep_aucune, _cons_bonne, d, _constr("construire-deb", _construire_deb, "kata"), _pub], _sans)
+# Séparément : une construction de deb, puis une préparation de deb qui imiterait « aucune »
+test_aucune_avec_une_construction_deb_refusee if {
+	"porte.fermeture_plateforme" in _codes_appli([_prep_aucune, _cons_bonne, _constr("construire-deb", _construire_deb, "kata"), _pub], _sans)
+}
+
+test_aucune_avec_une_preparation_deb_refusee if {
+	d := _avec_params(_tr("preparer-deb", _preparer_deb, [_r("CHAINS-GIT_URL", _git)]), {"fermeture": "aucune"})
+	"porte.fermeture_plateforme" in _codes_appli([_prep_aucune, _cons_bonne, d, _pub], _sans)
 }
 
 # TaskRun lancés seuls : la bibliothèque écarte leurs provenances, aucune tâche n'est vue

@@ -7,14 +7,14 @@ echec ⟹ \t_presente("preparer-entrees")\n ⟹
 echec ⟹ _sans_fermeture(task) if _tache(task, "construire-image") ⟹ _sans_fermeture(task) if _construction(task)
 echec ⟹ \t_tache(task, "preparer-entrees")\n\ttekton.task_param(task, "fermeture") == "aucune" ⟹ \ttekton.task_param(task, "fermeture") == "aucune"
 echec ⟹ \ttekton.task_param(task, "fermeture") == "aucune"\n ⟹ 
-echec ⟹ not startswith(resultat.name, "FERMETURE") ⟹ true
+echec ⟹ not startswith(resultat.name, "FERMETURE") ⟹ not startswith(resultat.name, "AUTRE")
 echec ⟹ _images_hors_declaration := {"sc-stockage.poc.test:5000/builds/sample-app"} ⟹ _images_hors_declaration := set()
 echec ⟹ _hors_declaration if split(input.image.ref, "@")[0] in _images_hors_declaration ⟹ _hors_declaration if startswith(input.image.ref, "sc-stockage.poc.test:5000/builds/sample-app")
 echec ⟹ _declaration_requise if count(_valeurs_attendues) > 0 ⟹ 
 echec ⟹ \t_presente("construire-image")\n\tnot _hors_declaration ⟹ \tnot _hors_declaration
 echec ⟹ \t_presente("construire-image")\n\tnot _hors_declaration ⟹ \t_presente("construire-image")
 echec ⟹ regex.match(`^sha256:[0-9a-f]{64}$`, v) ⟹ is_string(v)
-echec ⟹ \tnot _empreinte_attendue("attendu_tache")\n ⟹ \tfalse\n
+survit ⟹ \tnot _empreinte_attendue("attendu_tache")\n ⟹ \tfalse\n
 echec ⟹ not rule_data.get("attendu_fermeture") in {"gomod", "aucune"} ⟹ false
 echec ⟹ count(_images_construites) == 0 ⟹ false
 echec ⟹ not _tache_declaree(task) ⟹ false
