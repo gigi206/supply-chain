@@ -33,7 +33,7 @@ Note écrite le 2026-12-31T11:06:42Z. Lectures : le dépôt, le cache de l'hôte
 | | (a) Dans une tâche signée par application | (b) Dans la pipeline signée de l'application | (c) Dans la déclaration seule |
 |---|---|---|---|
 | Principe | Celui de caddy | Une tâche commune reçoit la recette et l'image de build en paramètres. La pipeline signée de l'application les fixe, comme elle fixe déjà la version | Une tâche **et** une pipeline communes. Le script de lancement donne tout depuis la déclaration |
-| Une recette non approuvée peut-elle tourner ? | Non : tâche non signée, refusée avant exécution | **Non** : pipeline non signée, refusée avant exécution | **Oui**, dans le pod privilégié sous Kata et sans réseau ; la porte ne refuse l'image qu'après |
+| Une recette non approuvée peut-elle tourner ? | Non : tâche non signée, refusée avant exécution | **Non par une pipeline** : non signée, refusée avant exécution. **Oui par un TaskRun direct** : l'admission l'accepte vers toute tâche signée, et il donnerait la recette lui-même, pour qui a le droit d'en créer ([admission](../08-trust-plane/politique/admission.yaml), lue) | **Oui**, dans le pod privilégié sous Kata et sans réseau ; la porte ne refuse l'image qu'après |
 | À signer pour une nouvelle application | Une tâche, une pipeline de construction, une de prefetch | Une pipeline de construction, une de prefetch | Rien |
 | Liste revue et pose dans le cluster | Une fois par application | Une fois, pour la tâche commune | Une fois, pour la tâche commune |
 | Montée de Go | Une tâche et une pipeline par application | Une pipeline par application | Une déclaration par application |
@@ -41,10 +41,14 @@ Note écrite le 2026-12-31T11:06:42Z. Lectures : le dépôt, le cache de l'hôte
 
 Reste par application dans les trois cas : le miroir et le fork dans Forgejo, la déclaration, le scan, la politique de rejeu.
 
-**Recommandation : (b).** Elle retire la tâche par application sans perdre la vérification avant exécution. Elle prépare (c) : la tâche commune et la règle seraient les mêmes, seule la pipeline changerait. Une tâche commune par langage, avec un Dockerfile figé et quelques réglages, est écartée : chaque langage demanderait son modèle, et les projets qui en sortent resteraient dehors.
+**Recommandation : (b).** Elle retire la tâche par application et garde la vérification avant exécution sur le chemin normal, celui des pipelines. Elle prépare (c) : la tâche commune et la règle seraient les mêmes, seule la pipeline changerait. Une tâche commune par langage, avec un Dockerfile figé et quelques réglages, est écartée : chaque langage demanderait son modèle, et les projets qui en sortent resteraient dehors.
 
 - **Ce que (b) garde** : construction sous Kata et sans réseau, sous le nom `construire-image`, entrées en lecture seule, tâches et pipelines signées.
-- **Ce que (b) change** : la règle neuve modifie la politique de la porte dans le cluster. C'est un accord à part.
+- **Ce que (b) change** :
+  - la règle neuve modifie la politique de la porte dans le cluster : accord à part ;
+  - le TaskRun direct devient un chemin pour une recette non approuvée ; la porte le jugerait après coup. Interdire les TaskRuns directs vers cette tâche serait un second changement de politique, à demander à part ;
+  - la déclaration change de format : son empreinte de recette désigne aujourd'hui la tâche, et serait la même pour toutes les applications. Champs neufs, `applications.py` et ses tests à revoir. `applications/caddy.json`, en vigueur, n'est pas touchée sans accord ;
+  - ce que la règle compare reste à trancher à l'étape B : le texte de la recette et l'image de build, ou l'empreinte de la pipeline.
 - **Ce que (b) ne règle pas** : la déclaration reste un fichier de ce dépôt, avec un seul administrateur. Ajouter une application demande encore deux signatures.
 
 **À prouver sur l'hôte avant toute signature** :
@@ -93,7 +97,7 @@ Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile au
 
 1. Une deuxième application réelle, dans un autre langage que Go, est construite en image par la plateforme depuis une déclaration approuvée avant, admise par la porte avec tous ses contrôles, et rejouée au bit près dans le domaine de replay, 24 h au moins après.
 2. La **même** tâche reconstruit caddy au bit près (`df740531`), sur l'hôte puis en pod d'essai, sans rien publier : une construction publiée ajouterait à cette image une provenance neuve, que la porte jugerait à la place de l'ancienne. Aucune tâche n'est signée pour la seule deuxième application.
-3. La vraie porte refuse une image réellement construite avec une recette autre que celle de la déclaration. C'est ce qui manquait à la 21 ; l'essai demande une pipeline d'essai signée. Les autres refus (recette modifiée, image de build non déclarée) sont mesurés sur les règles. `sample-app` reste admise par la vraie porte.
+3. La vraie porte refuse une image réellement construite avec une recette autre que celle de la déclaration. C'est ce qui manquait à la 21 ; l'essai demande une pipeline signée, sous un nom d'essai, dont le bundle est retiré de Zot ensuite, sous accord. Les autres refus (recette modifiée, image de build non déclarée) sont mesurés sur les règles. `sample-app` reste admise par la vraie porte.
 
 Le point 1 suppose un choix d'application qui n'est pas fait. Si une application Go est retenue, il est à réécrire.
 
@@ -117,4 +121,4 @@ Total : **18 h d'effort, soit environ 0,45 pw** ; décision du propriétaire au-
 - Choix entre Hermeto et closure.
 - Migration de `sample-app` vers la tâche commune : à voir après le bilan.
 
-*Relue par le conseiller après le premier commit de cette note (`4a0360ff`) ; les retouches qui ont suivi, dont le tableau du choix 2, ne sont pas relues.*
+*Relue par le conseiller après le premier commit de cette note (`4a0360ff`) ; le tableau du choix 2 et sa recommandation, refondus, ont été relus après `be80e1fb`. Les retouches qui ont suivi ne sont pas relues.*
