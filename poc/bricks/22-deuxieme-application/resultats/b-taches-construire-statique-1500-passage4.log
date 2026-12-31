@@ -1,0 +1,13 @@
+# taches.sh construire-statique-1500-passage4, 2026-12-31T15:20:55Z, dépôt d9256d68, script cadcb466838ff4b3
+OK   image de build pour le C, digest : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+recette sha256:6d4f494b3b5ea734bba19bde59c272e02317c218a30b1f19349a095738a73d4d ; fermeture : aucune
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f, 3 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+#6 ERROR: failed to prepare sha256:6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 as lf062sztpnyaz8vn4128wydbp: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-poc/22/t-construire-statique-1500-passage4/bk/runc-native/snapshots/snapshots/new-411
+error: failed to solve: ResourceExhausted: failed to prepare sha256:6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 as lf062sztpnyaz8vn4128wydbp: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-poc/22/t-construire-statique-1500-passage4/bk/runc-n
+time="2026-12-31T16:21:04+01:00" level=error msg="/moby.buildkit.v1.Control/Solve returned error: rpc error: code = ResourceExhausted desc = failed to prepare sha256:6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 as lf062sztpnyaz8vn4128wydbp: copying of parent failed: failed to cop
+[rootlesskit:child ] error: command [bash ~/.cache/supply-chain-poc/22/t-construire-statique-1500-passage4/lanceur ~/.cache/supply-chain-poc/22/t-construire-statique-1500-passage4] exited: exit status 1
+[rootlesskit:parent] error: child exited: exit status 1
+KO   construction : code : 1 (attendu : 0)
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 1479 Mo sur 1500
+# fin 2026-12-31T15:21:04Z ; bilan : 1 OK, 1 KO
