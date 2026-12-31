@@ -792,7 +792,7 @@ But : lever le refus du contrôle 6. Le travail est celui de [replay.sh](../../.
 
 ### Déroulé, sur accord
 1. `sc-stockage` et `sc-replay` seules : archive Go copiée dans `~/.cache/supply-chain-poc/10`, Go 1.26.11 remplacé dans `sc-replay`, R3. Possible avant 14:30:52Z.
-2. `sc-replay` seule, à partir de 14:30:52Z : R4 (environ 21 min), puis VSA signée dans la VM. Extinction.
+2. `sc-replay` seule, à partir de 14:30:52Z : R4 (environ 21 min), puis VSA signée dans la VM. Extinction. *(Corrigé le 31/12 : `sc-stockage` allumée aussi, jusqu'à la coupure du lien ; voir « Joué le 31/12 ».)*
 3. Les trois VM, après 16:00 UTC (aucun scan planifié en attente ; OpenBao reste scellé : `porte-job.yaml` n'en dépend pas à la lecture, non mesuré) : porte avant, VSA poussée dans Zot **définitivement** (compte `poc-replay`), porte après, lectures, Loki. Extinction.
 
 Énoncé, bundle et manifeste de la VSA sont commités aussitôt : I8 en a besoin (défauts de `replay.sh`, `rejeu.sh:256`).
@@ -810,6 +810,29 @@ Aucune autre brique n'emploie ces dossiers (cherché dans les scripts de la prin
 **Go 1.26.11 à remettre au besoin** : un nouveau rejeu de caddy l'exige dans `/usr/local/go` (`verifier_image.py:159`). L'archive reste dans `10/telechargements`.
 
 **R4 se lance en arrière-plan** (1 200 s lien coupé). S'il est interrompu : `virsh domif-getlink`, lien remis par `domif-setlink … up`, unité `replay-r4` arrêtée dans la VM, journal renommé en `-1`, puis nouvelle demande.
+
+### Joué le 31/12, accord « Oui » (étapes 1 et 2)
+| Étape | Journal | Résultat |
+|---|---|---|
+| allumage 09:21:30Z, `entrees` 09:21:49 à 09:22:02Z, `sc-stockage` éteinte à 09:22:46Z | [entrées](resultats/rejeu-entrees.log) | 10 contrôles, 0 écart : R-1, R-2, R-3 tenues |
+| `rebuild`, 14:31:40Z | [première tentative](resultats/rejeu-rebuild-vsa-1.log), [r4-rebuild-1](resultats/rejeu-96f729be/r4-rebuild-1.log) | **arrêt avant toute reconstruction** : Zot injoignable |
+
+- **Faute du déroulé, pas du rejeu** : `transporter_r4` (`replay.sh:361`) copie la tâche `preparer-entrees` depuis Zot au début de `rebuild`, avant de couper le lien. L'étape 2 (« `sc-replay` seule ») était donc fausse, et la
+  répétition ne pouvait pas le voir : son `replay.sh` était un bouchon. La VM n'a pas été touchée (`r4` y datait encore du 25/11), aucune unité lancée, aucun lien coupé.
+- **Reprise sous le même accord**, qui nomme l'allumage de `sc-stockage` pour ce rejeu : rallumée à 14:32:38Z, lue seulement, éteinte à 14:33:13Z, juste après la coupure du lien de `sc-replay` (14:33:06Z).
+- **À retenir pour un autre rejeu** : garder `sc-stockage` allumée jusqu'à la ligne « lien coupé ».
+
+| Étape rejouée | Journal | Résultat |
+|---|---|---|
+| `rebuild`, 14:33:04 à 14:53:07Z | [pilote](resultats/rejeu-rebuild-vsa.log), [r4](resultats/rejeu-96f729be/r4-rebuild.log) | 5 contrôles, 0 écart |
+| `vsa`, 14:53:07 à 14:53:09Z | [r5](resultats/rejeu-96f729be/r5-vsa.log) | 5 contrôles, 0 écart |
+
+- **R-4 tenue** : `PASSED`. Image reconstruite dans `sc-replay` = `96f729be…` au bit près ; binaire de l'image et binaire du `go build` direct = `4545963a…`. Reconstruction finie à 14:34:15Z, lien rétabli à 14:53:06Z,
+  compteurs d'émission de la VM inchangés entre les deux (13 976 paquets). Image de build du domaine, relevée : `857a7770…`.
+- **R-5 tenue** : [énoncé](resultats/rejeu-96f729be/r5-vsa-enonce.json) (`58ce21e1…`) et [bundle](resultats/rejeu-96f729be/r5-vsa.bundle.json) (`a4d87ac0…`), signés par la clé du domaine, qui n'est pas sortie de la VM ; vérifiés aussi
+  sur l'hôte avec la clé publique du dépôt. Niveaux : `SLSA_BUILD_LEVEL_3`, `POC_REPLAY_BIT_IDENTIQUE`.
+- **Pas encore publiée** : la VSA n'est que dans git. Le contrôle 6 de la porte refuse toujours `96f729be`. R-6 à R-9 restent à mesurer (étape 3, second accord).
+- `sc-replay` éteinte, réseau `supply-chain-replay` inactif. Go 1.26.12 y reste installé.
 
 ## I8 : épinglages de la principale, préparation à sec (prédictions écrites à 2026-12-31T09:24:43Z, avant le script)
 
