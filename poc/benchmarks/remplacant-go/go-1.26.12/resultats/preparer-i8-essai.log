@@ -1,0 +1,57 @@
+# preparer-i8.sh, 2026-12-31T09:26:49Z, principale 3c5f3b9a, essai
+## E-1, E-2 : correctifs
+     base 3c5f3b9a : 24 remplacements sur 25, 28 occurrences, une tâche ajoutée à mise.toml ; appliqué et inversé : conforme
+       sauté, clé « deb » absente : poc/bricks/07a-sbom-grype/g7-etat.sh
+OK   epingler.py : code, remplacements : 0 24 remplacements sur 25
+     ec opa test, liste avant : 39/39
+     ec opa test, liste apres : 39/39
+     base 3c5f3b9a : 3 fichiers (publier-essai, construire-image:signature) ; liste 33 → 34 références, aucune retirée, première de publier-essai ec4b9a4b ; sha256 bb76b1cc
+OK   correctif-liste.py : code, tests de la porte : 0 2
+OK   références de la liste, retirées : 1 0
+     40 retouches, 42 occurrences, 12 fichiers
+OK   completer-i8.py : 0
+## pièces ajoutées
+OK   VEX : produit, énoncés, journal cité au même chemin : 5 1 poc/benchmarks/remplacant-go/go-1.26.12/resultats/vex-binaire.log
+OK   VEX : digest de l'image : oui
+INCOMPLET : VSA absente, correctif à ne pas appliquer
+## E-3 : signatures versionnées et gabarits
+OK   construire-image : signature neuve, ancienne : passe arrêt
+OK   publier-essai : signature neuve, ancienne : passe arrêt
+## E-4, E-5 : garde des entrées du rejeu de zéro (lecture seule)
+     avant : 0 écart(s) : 
+OK   écarts ajoutés sur l'hôte tel quel : chaîne Go, voie D|image de sample-app
+OK   écarts ajoutés avec les deux copies : 
+     déjà sur l'hôte : module non, layout non
+## E-6 : anciennes valeurs dans le code vivant (adr0004-cvss.sh écarté : mesure datée du scan de f5e6bcb0)
+OK   lignes de code restantes (08, 10, 07a, 06) : 0
+## E-8 : fichiers
+      mise.toml                                          |   8 ++
+      .../go-1.26.12/resultats/vex-binaire.log           |  60 +++++++++++
+      poc/bricks/06-deb-sbuild/s6a.sh                    |   2 +-
+      poc/bricks/07a-sbom-grype/g7-etat.sh               |   2 +-
+      poc/bricks/07a-sbom-grype/plateforme.sh            |   2 +-
+      .../07a-sbom-grype/vex/sample-app-96f729be.json    | 116 +++++++++++++++++++++
+      poc/bricks/08-trust-plane/buildkit.sh              |  11 +-
+      poc/bricks/08-trust-plane/construction.sh          |  10 +-
+      poc/bricks/08-trust-plane/entrees-hote.sh          |   2 +-
+      poc/bricks/08-trust-plane/kyverno-admission.sh     |   2 +-
+      poc/bricks/08-trust-plane/kyverno-correctif.sh     |   2 +-
+      poc/bricks/08-trust-plane/kyverno-permanent.sh     |   2 +-
+      poc/bricks/08-trust-plane/politique.sh             |   2 +-
+      .../08-trust-plane/politique/porte/taches.yml      |   4 +
+      .../politique/taches/construire-image.signee.yaml  |   6 +-
+      .../politique/taches/publier-essai.signee.yaml     |   4 +-
+      poc/bricks/08-trust-plane/preuves.sh               |   6 +-
+      poc/bricks/08-trust-plane/rejeu.sh                 |  12 ++-
+      poc/bricks/08-trust-plane/stockage.sh              |   4 +-
+      poc/bricks/08-trust-plane/tekton.sh                |  14 +--
+      poc/bricks/08-trust-plane/tsa.sh                   |   2 +-
+      poc/bricks/08-trust-plane/voie-d.sh                |  15 +--
+      poc/bricks/10-independent-replay/replay.sh         |  14 ++-
+      poc/bricks/20-kpi/releve-zot.sh                    |   5 +
+      24 files changed, 255 insertions(+), 52 deletions(-)
+OK   hors de poc/ et de mise.toml, ou README de la 01 : 0 0
+OK   fichiers supprimés : 0
+OK   le correctif seul redonne le même arbre : f92676ec2d18fca840858fb09a9b5d9d67a3b6fe
+## bilan : 14 contrôles, 0 écart(s), 2026-12-31T09:27:15Z
+correctif : sha256 8eaef3f8f01b07cd, 707 lignes, INCOMPLET (sans VSA)

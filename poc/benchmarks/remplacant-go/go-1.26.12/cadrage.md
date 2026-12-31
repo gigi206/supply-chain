@@ -835,3 +835,13 @@ But : que les scripts de la principale désignent `96f729be` au lieu de `f5e6bcb
 | E-6 | Anciennes valeurs dans le code vivant (hors commentaires) des briques 08, 10, 07a, 06 | aucune, sauf la liste revue, le VEX de `f5e6bcb0` et `releve-zot.sh` |
 | E-7 | Sans la VSA archivée | correctif refusé, motif « VSA absente » ; avec `--essai`, produit et marqué incomplet |
 | E-8 | Fichiers touchés | que des fichiers sous `poc/` et `mise.toml` ; README de la 01 jamais touché |
+
+### Résultats de la préparation (écrits à 2026-12-31T09:27:23Z)
+[Journal](resultats/preparer-i8-essai.log), sur la tête `3c5f3b9a` : 14 contrôles, 0 écart. E-1 à E-5, E-7 et E-8 tenues. Rien n'est appliqué.
+- **E-6 corrigée après la mesure** : le premier passage trouvait six lignes dans `adr0004-cvss.sh`, mesure datée du scan de `f5e6bcb0`. À garder telle quelle ; le script l'écarte par son nom.
+- La liste revue passe de 33 à 34 références, tests de la porte 39/39. 24 fichiers touchés, aucun supprimé.
+- E-5 simule les deux copies par des liens : elle montre que ces deux fichiers suffisent à la garde, pas que le rejeu de zéro réussit.
+- **Le correctif de cet essai est incomplet** (sans la VSA) et n'est pas gardé : à refaire après l'étape 3 de I7, sur la tête du jour.
+
+**Déroulé de I8, sur accord** : `preparer-i8.sh` sans `--essai` ; les deux copies sous `~/.cache/supply-chain-poc` ; correctif appliqué et commité sur la principale (autre session prévenue) ; puis,
+`sc-stockage` allumée, `releve-zot.sh` et `releve-dates.py ecrire`, et leur commit.
