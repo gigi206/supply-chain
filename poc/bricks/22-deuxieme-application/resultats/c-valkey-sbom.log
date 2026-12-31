@@ -1,0 +1,7 @@
+# valkey-sbom.py, 2026-12-31T15:43:52Z, dépôt aa3ede5b, base Grype du 30/11 (cdx-temoins)
+syft 1.38.0 ; grype 0.104.1
+sans SBOM : [] ; 0 avis 
+SBOM 8.0.0, options de scanner.sh : [] ; 0 avis 
+SBOM 8.0.0, catalogueur de SBOM ajouté : [('valkey', '8.0.0', 'pkg:generic/valkey@8.0.0', 'cpe:2.3:a:lfprojects:valkey:8.0.0:*:*:*:*:*:*:*')] ; 19 avis {'valkey': 19}
+SBOM 8.0.0 et lua 5.1.5, catalogueur ajouté : [('lua', '5.1.5', 'pkg:generic/lua@5.1.5', 'cpe:2.3:a:lua:lua:5.1.5:*:*:*:*:*:*:*'), ('valkey', '8.0.0', 'pkg:generic/valkey@8.0.0', 'cpe:2.3:a:lfprojects:valkey:8.0.0:*:*:*:*:*:*:*')] ; 21 avis {'lua': 2, 'valkey': 19}
+SBOM 9.2.2, catalogueur ajouté : [('valkey', '9.2.2', 'pkg:generic/valkey@9.2.2', 'cpe:2.3:a:lfprojects:valkey:9.2.2:*:*:*:*:*:*:*')] ; 0 avis 
