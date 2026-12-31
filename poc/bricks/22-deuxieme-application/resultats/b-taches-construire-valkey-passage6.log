@@ -1,0 +1,12 @@
+# taches.sh construire-valkey-passage6, 2026-12-31T15:49:47Z, dépôt e27b723c, script 55d8e2cd15ead093
+OK   image de build pour le C, digest : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+recette sha256:4d860a29fd6a687580c77291206505f6b9a3d487c2a42842f773f76b4b5b1c55 ; fermeture : aucune
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f, 3 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+construction en 133 s : sha256:c80e5126f02c76b6002a99dc8133099411e8fb12b78683696b64dc60210e5a2e ; tmpfs de BuildKit 2385 Mo
+OK   construction : code : 0
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 2383 Mo sur 4096
+IMAGE|valkey|sha256:c80e5126f02c76b6002a99dc8133099411e8fb12b78683696b64dc60210e5a2e ; contenu : ./etc/os-release ./lib64/ld-linux-x86-64.so.2 ./usr/bin/valkey-cli ./usr/bin/valkey-server ./usr/lib/x86_64-linux-gnu/libc.so.6 ./usr/lib/x86_64-linux-gnu/libgcc_s.so.1 ./usr/lib/x86_64-linux-gnu/libm.so.6 ./usr/share/licenses/valkey/Apache-2.0.txt ./usr/share/licenses/valkey/BSD-2-Clause.txt ./usr/share/licenses/valkey/BSD-3-Clause.txt ./usr/share/licenses/valkey/BSL-1.0.txt ./usr/share/licenses/valkey/CC0-1.0.txt ./usr/share/licenses/valkey/COPYING ./usr/share/licenses/valkey/ISC.txt ./usr/share/licenses/valkey/MIT.txt ./usr/share/licenses/valkey/Zlib.txt ./var/lib/dpkg/status.d/libc6 ./var/lib/dpkg/status.d/libgcc-s1
+dans la racine de l'image : Valkey server v=9.2.2 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=31b4dc0f6082e730
+OK   C-4 version affichée : 9.2.2
+# fin 2026-12-31T15:52:04Z ; bilan : 3 OK, 0 KO
