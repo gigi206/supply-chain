@@ -1,4 +1,4 @@
-# Deuxième application : note de cadrage (rien n'est construit)
+# Brique 22 : deuxième application (valkey)
 
 Suite de la [brique 21](../21-applications/README.md), qui reste close, et de l'[ADR 0007](../../../docs/adr/0007-constructions-agnostiques.md) (Proposé). Exigence du propriétaire du 10/11/2026 : « on doit pouvoir build n'importe quel projet dans n'importe quel langage ».
 
@@ -6,7 +6,7 @@ Suite de la [brique 21](../21-applications/README.md), qui reste close, et de l'
 
 Ouverte sur « 1 », verbatim (2026-12-31T11:04:33Z), à la question « Quel chantier ouvre-t-on : une deuxième application (1), la brique 12 (2), ou Traefik (3) ? » ([fiche](../21-applications/chantier-suivant-question.md)). Cette réponse ouvre **cette note, rien de plus** : ni téléchargement, ni construction, ni VM, ni objet dans le cluster, ni signature.
 
-Le numéro 22 est **proposé**. La brique n'est inscrite ni au README racine ni dans docs/03 tant que son seuil et son estimation ne sont pas validés.
+**Seuil et estimation validés** par le propriétaire, **sans le délai de 24 h avant le rejeu** (« 2 », verbatim, 2026-12-31T14:49:28Z, sur la question « Valides-tu ce seuil et cette estimation de 18 h : oui avec les 24 h avant le rejeu (1), oui sans les 24 h (2), ou veux-tu les modifier (3) ? »). La brique est inscrite au README racine et dans docs/03. L'étape B (hôte, sans réseau) est ouverte ; téléchargements, signatures, VM et cluster restent à demander.
 
 Note ouverte le 2026-12-31T11:06:42Z, complétée le même jour. Lectures : le dépôt, le cache de l'hôte et les fichiers de packaging tirés le 10/12. Aucun réseau, cluster non relu.
 
@@ -114,16 +114,16 @@ Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile au
 
 À poser à la fin de l'étape B. Avis : outils communs, sinon le coût par application reste.
 
-## Seuil proposé (à valider)
+## Seuil (validé le 31/12/2026)
 
-1. **valkey construit, admis, rejoué.** Une version publiée de valkey est construite en image par la plateforme depuis une déclaration approuvée avant, sans modifier son code. Le scan voit valkey : son SBOM le nomme sous une forme pour laquelle Grype rend au moins un avis quand la version est ancienne (témoin positif). La porte l'admet avec tous ses contrôles. L'image est rejouée au bit près dans le domaine de replay, 24 h au moins après, sauf si le propriétaire lève ce délai.
+1. **valkey construit, admis, rejoué.** Une version publiée de valkey est construite en image par la plateforme depuis une déclaration approuvée avant, sans modifier son code. Le scan voit valkey : son SBOM le nomme sous une forme pour laquelle Grype rend au moins un avis quand la version est ancienne (témoin positif). La porte l'admet avec tous ses contrôles. L'image est rejouée au bit près dans le domaine de replay. Le propriétaire a levé le délai de 24 h pour cette brique ; la règle du projet ne change pas pour le reste.
 2. **Une seule tâche pour les deux applications.** La tâche commune reconstruit caddy au bit près (`df740531`), sur l'hôte puis en pod d'essai, sans rien publier : une construction publiée ajouterait à cette image une provenance neuve, que la porte jugerait à la place de l'ancienne. Aucune tâche n'est signée pour valkey seul.
 3. **La recette est liée à l'application.** La vraie porte refuse une image réellement construite avec une recette autre que celle de la déclaration. C'est ce qui manquait à la 21 ; l'essai demande une pipeline signée, sous un nom d'essai, dont le bundle est retiré de Zot ensuite, sous accord. `sample-app` reste admise par la vraie porte.
 4. **« Aucune fermeture externe » n'ouvre pas de trou.** Mesuré sur les règles : une application qui a une fermeture et ne la donne pas reste refusée ; seule une application déclarée ainsi passe sans fermeture. Les autres refus (recette modifiée, image de build non déclarée) sont mesurés de la même façon.
 
 **Hors du seuil, à inscrire comme réserves** : cargo, pip et npm ; les bibliothèques copiées dans le dépôt de valkey (jemalloc, Lua et autres), que le scan ne verra sans doute pas ; les tests de valkey ; TLS ; rpm et deb.
 
-## Étapes et estimation (à valider)
+## Étapes et estimation (validées le 31/12/2026)
 
 | Étape | Contenu | Accords à demander | Effort |
 |---|---|---|---|
@@ -131,9 +131,9 @@ Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile au
 | B | Règles de la porte (recette liée, aucune fermeture externe) et tâche commune sur l'hôte, caddy en témoin. Les essais lisent des copies d'exemple, pas `applications/caddy.json`, qui est en vigueur | Aucun : local, sans réseau (image de build de caddy présente, empreintes relues) | 4 h |
 | C | valkey sur l'hôte : recette, image d'exécution, version au SBOM, deux constructions identiques | Téléchargement des sources ; image de base d'exécution, sauf lien statique ou base déjà produite par la plateforme | 3 h |
 | D | Forgejo, pod d'essai, signature, politique, construction | VM, lecture de qui peut créer un TaskRun (condition 1 du choix 2), signature, pose dans le cluster, écritures dans Zot | 4 h |
-| E | Outils de rejeu, scan, rejeu après 24 h, VSA, porte, refus, bilan | VM, descellement, retouche du script de scan en service, publication de la VSA | 6 h |
+| E | Outils de rejeu, scan, rejeu, VSA, porte, refus, bilan | VM, descellement, retouche du script de scan en service, publication de la VSA | 6 h |
 
-Total : **18 h d'effort, soit environ 0,45 pw** ; décision du propriétaire au-delà de 36 h. Même méthode que la 21 (écarts d'au plus une heure entre commits). Seul repère : caddy, 8,0 h relevées pour 28 h estimées. **Confiance faible** : la règle, le langage et la version au scan sont neufs. L'horloge sera plus longue, avec les 24 h du rejeu.
+Total : **18 h d'effort, soit environ 0,45 pw** ; décision du propriétaire au-delà de 36 h. Même méthode que la 21 (écarts d'au plus une heure entre commits). Seul repère : caddy, 8,0 h relevées pour 28 h estimées. **Confiance faible** : la règle, le langage et la version au scan sont neufs.
 
 **Points d'arrêt** : fin de B (la règle lie-t-elle vraiment ?) et fin de C (l'application est-elle reproductible et visible au scan ?).
 

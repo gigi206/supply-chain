@@ -1,0 +1,10 @@
+# ec-donnee.sh, 2026-12-31T14:51:37Z, dépôt 15af6e6d, ec v0.10.42
+signature : code 0
+attestation : code 0
+sans option : code 0 ; {"allowed_builder_ids":["x"]} 
+une valeur : code 0 ; {"allowed_builder_ids":["x"],"attendu_recette":"sha256:abc"} 
+deux valeurs : code 0 ; {"allowed_builder_ids":["x"],"attendu_fermeture":"aucune","attendu_recette":"sha256:abc"} 
+clé de la politique redonnée : code 0 ; {"allowed_builder_ids":"y"} 
+liste JSON : code 1 ;  Error: invalid argument "attendu_liste=[\"a\"]" for "--extra-rule-data" flag: parse error on line 1, column 16: bare " in non-quoted-field
+time="2026-12-31T15:51:38+01:00" level=fatal msg="error executing command: invalid argument \"attendu_liste=[\\\"a\\\"]\" for \"--extra-rule-data\" flag: parse e
+# fin 2026-12-31T14:51:38Z

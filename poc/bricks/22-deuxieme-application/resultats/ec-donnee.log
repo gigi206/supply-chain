@@ -1,0 +1,10 @@
+# ec-donnee.sh, 2026-12-31T14:51:33Z, dépôt 15af6e6d, ec v0.10.42
+signature : code 0
+attestation : code 0
+sans option : code 1 ;  Error: error validating image 127.0.0.1:5055/essai@sha256:dcc38bfb6c5b083733599581cf60fc8d7520e93745f6f671e26ab600317b78b0 of component Unnamed: load: loading policies: get compiler: 1 error occurred: /tmp/ec-work-968688137/policy/e52e4c141/essai.rego:9: rego_recursion_error: rule data.essai.deny is
+une valeur : code 1 ;  Error: error validating image 127.0.0.1:5055/essai@sha256:dcc38bfb6c5b083733599581cf60fc8d7520e93745f6f671e26ab600317b78b0 of component Unnamed: load: loading policies: get compiler: 1 error occurred: /tmp/ec-work-563673459/policy/e52e4c141/essai.rego:9: rego_recursion_error: rule data.essai.deny is
+deux valeurs : code 1 ;  Error: error validating image 127.0.0.1:5055/essai@sha256:dcc38bfb6c5b083733599581cf60fc8d7520e93745f6f671e26ab600317b78b0 of component Unnamed: load: loading policies: get compiler: 1 error occurred: /tmp/ec-work-162765013/policy/e52e4c141/essai.rego:9: rego_recursion_error: rule data.essai.deny is
+clé de la politique redonnée : code 1 ;  Error: error validating image 127.0.0.1:5055/essai@sha256:dcc38bfb6c5b083733599581cf60fc8d7520e93745f6f671e26ab600317b78b0 of component Unnamed: load: loading policies: get compiler: 1 error occurred: /tmp/ec-work-727706811/policy/e52e4c141/essai.rego:9: rego_recursion_error: rule data.essai.deny is
+liste JSON : code 1 ;  Error: invalid argument "attendu_liste=[\"a\"]" for "--extra-rule-data" flag: parse error on line 1, column 16: bare " in non-quoted-field
+time="2026-12-31T15:51:34+01:00" level=fatal msg="error executing command: invalid argument \"attendu_liste=[\\\"a\\\"]\" for \"--extra-rule-data\" flag: parse e
+# fin 2026-12-31T14:51:34Z
