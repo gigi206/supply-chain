@@ -1,0 +1,14 @@
+# valkey-choix6.py, 2026-12-31T15:48:41Z, dépôt 8b27ea10, base Grype du 30/11 (cdx-temoins)
+OK   1 détecteur de Syft 1.46.0 sur notre binaire : 0
+Traceback (most recent call last):
+  File "~/Documents/git/github/gigi206/supply-chain/poc/bricks/22-deuxieme-application/valkey-choix6.py", line 52, in <module>
+    with tarfile.open(f"{c}/t-construire-{nom}/sortie/image.tar") as t:
+         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/tarfile.py", line 1878, in open
+    return func(name, "r", fileobj, **kwargs)
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/tarfile.py", line 1946, in gzopen
+    fileobj = GzipFile(name, mode + "b", compresslevel, fileobj)
+  File "~/.local/share/mise/installs/python/3.13.12/lib/python3.13/gzip.py", line 203, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/.cache/supply-chain-poc/22/t-construire-caddy/sortie/image.tar'

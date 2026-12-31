@@ -48,10 +48,13 @@ os.makedirs(w)
 b = open(f"{c}/t-construire-valkey/racine/usr/bin/valkey-server", "rb").read()
 n = len(re.findall(rb"[^\d](\d+.\d+\.\d+)buildkitsandbox-\d+", b))
 dire("1 détecteur de Syft 1.46.0 sur notre binaire", n == 0, n)
-for nom in ("caddy", "valkey"):
-    with tarfile.open(f"{c}/t-construire-{nom}/sortie/image.tar") as t:
-        t.extractall(f"{w}/{nom}", filter="data")
-sans, avec = scan(f"oci-dir:{w}/caddy", w + "/caddy-sans.json"), scan(f"oci-dir:{w}/caddy", w + "/caddy-avec.json", *OPTION)
+with tarfile.open(f"{c}/t-construire-valkey/sortie/image.tar") as t:
+    t.extractall(w + "/valkey", filter="data")
+# caddy : image df740531 de la brique 21, gardée dans le cache (lecture seule)
+caddy = f"{c}/../21/caddy-b3/oci"
+if "df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54" not in open(caddy + "/index.json").read():
+    sys.exit("KO image de caddy inattendue")
+sans, avec = scan(f"oci-dir:{caddy}", w + "/caddy-sans.json"), scan(f"oci-dir:{caddy}", w + "/caddy-avec.json", *OPTION)
 dire("2 caddy, paquets vus sans puis avec l'option", paquets(sans) == paquets(avec) != [], f"{len(paquets(sans))} et {len(paquets(avec))}, " + ("mêmes" if paquets(sans) == paquets(avec) else "différents"))
 v = scan(f"oci-dir:{w}/valkey", w + "/valkey.json")
 purls = re.findall(r'"purl": *"(pkg:[^"@]+@[^"]*)"', v)
