@@ -1,0 +1,17 @@
+# taches.sh refus-passage2, 2026-12-31T15:09:11Z, dépôt 444a0562, script 0ca148ffdfbf5bad
+OK   image de build pour le C, digest : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+OK   T-2 texte de la recette changé : 1 recette reçue : sha256: 
+OK   T-2 saut de ligne final perdu : 1 recette reçue : sha256: 
+OK   T-2 recette vide : 1 recette reçue : sha256: 
+OK   T-2 empreinte mal formée : 1 recette-sha256 invalide 
+OK   T-3 autre image de build : 1 layout de l'image de build : sha256: 
+OK   T-3 image de build mal formée : 1 builder invalide 
+OK   T-4 racine-mo 8192 : 1 racine-mo : 8192, 4096 au plus 
+OK   T-4 racine-mo 99999 : 1 racine-mo invalide 
+OK   T-4 racine-mo avec une commande : 1 racine-mo invalide 
+OK   T-7 version « 9.2/ » : 1 version invalide 
+OK   T-7 version « 9.2.2 -X/ » : 1 version invalide 
+OK   T-7 version « 9.2.2/v1.0.0/ » : 1 version invalide 
+OK   T-7 version « / » : 1 version invalide 
+OK   T-7 version « v/ » : 1 version invalide 
+# fin 2026-12-31T15:09:15Z ; bilan : 15 OK, 0 KO

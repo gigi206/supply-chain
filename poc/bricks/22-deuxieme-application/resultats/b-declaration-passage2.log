@@ -1,0 +1,37 @@
+# declaration.sh, 2026-12-31T15:05:43Z, dépôt 28397bfd, correctif 1b58a59d1af324f7, Python 3.13.12
+OK   correctif appliqué à la copie : 0
+## 1. tests
+OK   tests d'aujourd'hui (14), outil corrigé : OK
+OK   tests neufs (18), outil corrigé : OK
+## 2. mutations de l'outil corrigé : les tests doivent échouer
+OK   vide=sans ⟹ vide=True : FAILED
+       test_recette_recue_refusee test_valeurs_refusees
+OK   vide=sans ⟹ vide=False : FAILED
+       test_recette_modifiee test_recette_recue_admise test_recette_recue_refusee
+OK   and "file" in s["recipe"] for s in sorties ⟹ for s in sorties : FAILED
+       test_recette_recue_refusee test_valeurs_refusees
+OK   ["file", "sha256", "builder"] if recue else [] ⟹ [c for c in ["file", "sha256", "builder"] if c in recette] : FAILED
+       test_recette_recue_refusee
+OK   /recettes/{re.escape(nom)}/Dockerfile ⟹ /recettes/[a-z]+/Dockerfile : FAILED
+       test_recette_recue_refusee
+OK   texte(somme, EMPREINTE, f"{ou}.recipe.sha256") ⟹ pass : FAILED
+       test_recette_recue_refusee
+OK   texte(image_de_build, EMPREINTE, f"{ou}.recipe.builder") ⟹ pass : FAILED
+       test_recette_recue_refusee
+OK   if vraie != somme: ⟹ if False: : FAILED
+       test_recette_modifiee test_recette_recue_refusee
+OK   hashlib.sha256(lire(fichier).encode("utf-8")) ⟹ hashlib.sha256(open(fichier, "rb").read()) : FAILED
+       test_recette_modifiee test_recette_recue_refusee
+OK   print(f"attendu_tache={r['digest']}") ⟹ pass : FAILED
+       test_recette_recue_admise test_valeurs_de_l_ancienne_forme
+OK   if "file" in r: ⟹ if False: : FAILED
+       test_recette_recue_admise
+OK   if spec['closures'] else 'aucune' ⟹ if spec['closures'] else 'gomod' : FAILED
+       test_recette_recue_admise
+## 3. déclaration en vigueur, lue dans ce dépôt par l'outil d'aujourd'hui puis par l'outil corrigé
+OK   même réponse à « verifier » : OK   caddy : workspace/caddy@0d98caea, image par 37f0d395
+1 déclaration(s) conforme(s)
+OK   même réponse à « source caddy » : {"git":{"url":"https://sc-stockage.poc.test:3000/workspace/caddy.git","revision":"0d98caea58f794f88e709b1bef2880996a471bca"}}
+OK   valeurs de caddy : attendu_tache=sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b attendu_fermeture=gomod
+OK   fichiers en vigueur inchangés : 0
+# fin 2026-12-31T15:06:36Z ; bilan : 19 OK, 0 KO

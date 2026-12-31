@@ -1,0 +1,12 @@
+# taches.sh construire-statique-passage2, 2026-12-31T15:09:15Z, dépôt 444a0562, script 0ca148ffdfbf5bad
+OK   image de build pour le C, digest : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+recette sha256:6d4f494b3b5ea734bba19bde59c272e02317c218a30b1f19349a095738a73d4d ; fermeture : aucune
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f, 3 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+construction en 5 s : sha256:2c053c4e53d951b03a2113a2b8ecaa843c0d52039e39d67e9ac56e6bed37578e ; tmpfs de BuildKit 3497 Mo
+OK   construction : code : 0
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 3408 Mo sur 4096
+IMAGE|statique|sha256:2c053c4e53d951b03a2113a2b8ecaa843c0d52039e39d67e9ac56e6bed37578e ; contenu : ./essai
+dans la racine de l'image : essai 9.2.2
+OK   T-5 statique : programme exécuté dans la racine de son image : essai 9.2.2
+# fin 2026-12-31T15:09:24Z ; bilan : 3 OK, 0 KO

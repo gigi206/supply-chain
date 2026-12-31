@@ -1,0 +1,13 @@
+# taches.sh construire-statique-3072-passage2, 2026-12-31T15:09:42Z, dépôt 444a0562, script 0ca148ffdfbf5bad
+OK   image de build pour le C, digest : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+recette sha256:6d4f494b3b5ea734bba19bde59c272e02317c218a30b1f19349a095738a73d4d ; fermeture : aucune
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f, 3 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+#8 ERROR: failed to prepare qublapuxbyq7zfbhy7gdr5p81 as k1eb7zm28irot4corsrdqffn1: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-poc/22/t-construire-statique-3072-passage2/bk/runc-native/snapshots/snapshots/new-345529958/usr/local/go/pkg/tool/linux_amd64/link:
+error: failed to solve: ResourceExhausted: failed to prepare qublapuxbyq7zfbhy7gdr5p81 as k1eb7zm28irot4corsrdqffn1: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-poc/22/t-construire-statique-3072-passage2/bk/runc-native/snapshots/snapshots/new-345529958/usr/lo
+time="2026-12-31T16:09:50+01:00" level=error msg="/moby.buildkit.v1.Control/Solve returned error: rpc error: code = ResourceExhausted desc = failed to prepare qublapuxbyq7zfbhy7gdr5p81 as k1eb7zm28irot4corsrdqffn1: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-
+[rootlesskit:child ] error: command [bash ~/.cache/supply-chain-poc/22/t-construire-statique-3072-passage2/lanceur ~/.cache/supply-chain-poc/22/t-construire-statique-3072-passage2] exited: exit status 1
+[rootlesskit:parent] error: child exited: exit status 1
+KO   construction : code : 1 (attendu : 0)
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 2855 Mo sur 3072
+# fin 2026-12-31T15:09:50Z ; bilan : 1 OK, 1 KO

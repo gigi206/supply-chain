@@ -71,8 +71,29 @@ def sans_fermeture(tr):
     assert len(tr["status"]["results"]) == avant - 1
 
 
+def renommer(provs, nom, digest):
+    """FABRIQUÉ : provenances d'une fermeture, sous un autre nom et un autre digest, dans le sujet et dans les résultats de publication."""
+    r, n = copy.deepcopy(provs), 0
+    for p in r:
+        s = p["subject"][0]
+        s["name"], s["digest"]["sha256"] = nom, digest
+        for d in p["predicate"]["buildDefinition"]["resolvedDependencies"]:
+            if d.get("content"):
+                tr = json.loads(base64.b64decode(d["content"]))
+                for x in tr["status"].get("results", []):
+                    if x["name"] in ("IMAGE_URL", "IMAGE_DIGEST"):
+                        x["value"], n = nom if x["name"] == "IMAGE_URL" else "sha256:" + digest, n + 1
+                d["content"] = base64.b64encode(json.dumps(tr).encode()).decode()
+    assert n == 2 * len(r), n
+    return r
+
+
 def attendus(**v):
     return {"attendu_" + k: x for k, x in v.items()}
+
+
+# La provenance de la fermeture des sources du deb n'est pas sur l'hôte : fabriquée depuis celle de sample-app
+DEB_SRC = renommer(SAF, f"{REG}/builds/fermetures/sample-app-sources", "50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21")
 
 
 def commit(provs, depot):
@@ -99,7 +120,8 @@ SEULS = [p for p in CA if "taskRef" in p["predicate"]["buildDefinition"]["extern
 assert len(SEULS) == 2
 CAS = {  # nom : provenances, fermetures, source, valeurs attendues, liste
     "sample-app": (SA, SAF, SS, {}, LISTE),
-    "deb": (DEB, DEBF, SS, {}, LISTE),
+    "deb": (DEB, DEBF + DEB_SRC, SS, {}, LISTE),
+    "deb-fermeture-manquante": (DEB, DEBF, SS, {}, LISTE),
     "caddy": (CA, CAF, SC, DECL, LISTE),
     "caddy-sans-valeur": (CA, CAF, SC, {}, LISTE),
     "caddy-autre-tache": (par(ANCIENNE_T), CAF, SC, DECL, LISTE),
@@ -113,7 +135,7 @@ CAS = {  # nom : provenances, fermetures, source, valeurs attendues, liste
     "aucune-mais-fermeture": (par(COMMUNE, **BON), CAF, SC, AUCUNE, ETENDUE),
     "gomod-sans-fermeture": (SANS_F, [], SC, NEUVE, ETENDUE),
     "sample-app-aucune": (SA, SAF, SS, AUCUNE, ETENDUE),
-    "deb-aucune": (DEB, DEBF, SS, AUCUNE, ETENDUE),
+    "deb-aucune": (DEB, DEBF + DEB_SRC, SS, AUCUNE, ETENDUE),
     "taskruns-seuls": (SEULS, CAF, SC, DECL, LISTE),
 }
 for nom, (provs, ferms, (depot, c), valeurs, lst) in CAS.items():

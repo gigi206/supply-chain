@@ -5,7 +5,7 @@
 #   preparer          T-6, T-7 : deux étapes de preparer-entrees, sur un dépôt local à la place de Forgejo, et un faux oras qui copie
 #                     depuis l'hôte ce que la plateforme tirerait de Zot
 #   refus             T-2, T-3, T-4, T-7 : construire-image doit s'arrêter avant de construire
-#   construire <cas>  caddy (T-1) | statique | dynamique | sans-glibc (T-5, T-5b), dans un tmpfs plafonné comme dans la tâche
+#   construire <cas>  caddy (T-1) | statique | dynamique | sans-glibc (T-5, T-5b) | une-etape (T-8), dans un tmpfs plafonné comme dans la tâche
 # Écarts avec la plateforme : BuildKit 0.25.2 sans root (v0.34.1 en root), sh et outils de l'hôte, ni Kata, ni limite de mémoire, ni Tekton. Dans
 # les scripts, seuls changent les chemins de Tekton, la racine /bk et les options --rootless et --oci-worker-binary.
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/22-deuxieme-application/taches.sh <étape> [cas] ; PASSAGE=N, RACINE_MO=N
@@ -19,7 +19,7 @@ E=$C/21/caddy
 N=$C/22/rendu
 REG=sc-stockage.poc.test:5000
 etape=${1:-}; cas=${2:-}
-case $etape:$cas in rendre:|preparer:|refus:|construire:caddy|construire:statique|construire:dynamique|construire:sans-glibc) ;; *) echo "étape : rendre | preparer | refus | construire <cas>" >&2; exit 2 ;; esac
+case $etape:$cas in rendre:|preparer:|refus:|construire:caddy|construire:statique|construire:dynamique|construire:sans-glibc|construire:une-etape) ;; *) echo "étape : rendre | preparer | refus | construire <cas>" >&2; exit 2 ;; esac
 [[ ${PASSAGE:-1} =~ ^[1-9][0-9]*$ && ${RACINE_MO:-4096} =~ ^[0-9]+$ ]] || { echo "PASSAGE, RACINE_MO : nombres" >&2; exit 2; }
 S=$etape${cas:+-$cas}${RACINE_MO:+-$RACINE_MO}${PASSAGE:+-passage$PASSAGE}
 LOG=$here/resultats/b-taches-$S.log
@@ -54,7 +54,7 @@ etape_rendre() {
     egal "$f : mêmes images que la tâche signée en service" "$(jq -c '[.spec.steps[].image]' "$N/$f.json")" "$(json "$P8/politique/taches/$f.signee.yaml" | jq -c '[.spec.steps[].image]')"
     egal "$f : rien qui nomme une application" "$(jq -r '.. | strings' "$N/$f.json" | grep -ciE 'caddy|valkey|sample-app')" 0
   done
-  for c in caddy statique dynamique sans-glibc; do
+  for c in caddy statique dynamique sans-glibc une-etape; do
     if [ "$c" = caddy ]; then r=$PWD/poc/bricks/21-applications/recettes/caddy/Dockerfile b=$GO v=v2.11.9 fe=$FERM; else r=$here/essais/$c/Dockerfile b=$BC v=9.2.2 fe=aucune; fi
     # bundles : aucun n'existe avant signature, empreintes factices
     python3 -I "$here/rendre.py" "$here/pipelines/application.yaml" "$r" "$N/$c.yaml" NOM="$c" "PREPARER=$REG/tekton/tasks/preparer-entrees@sha256:$(printf '0%.0s' {1..64})" \
@@ -119,6 +119,7 @@ etape_construire() {
   r=$(unshare -rn chroot "$W/racine" "$x" version 2>&1 | head -1); echo "dans la racine de l'image : $r"
   case $cas in
     caddy) egal "T-1 image de caddy, celle de la plateforme" "$i" sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54; egal "T-1 version" "${r%% *}" "$v" ;;
+    une-etape) egal "T-8 même image que statique" "$i" sha256:2c053c4e53d951b03a2113a2b8ecaa843c0d52039e39d67e9ac56e6bed37578e; egal "T-8 programme" "$r" "essai $v" ;;
     sans-glibc) egal "T-5b ne démarre pas" "$(grep -c "essai $v" <<< "$r")" 0 ;;
     *) egal "T-5 $cas : programme exécuté dans la racine de son image" "$r" "essai $v" ;;
   esac

@@ -1,0 +1,16 @@
+# taches.sh preparer-passage2, 2026-12-31T15:09:10Z, dépôt 444a0562, script 0ca148ffdfbf5bad
+OK   image de build pour le C, digest : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+OK   T-6 sans fermeture : codes : 0 0
+OK   T-6 résultats rendus : BUILDER_ARTIFACT_INPUTS CHAINS-GIT_COMMIT CHAINS-GIT_URL
+OK   T-6 entrées posées : builder src
+OK   T-6 aucune fermeture tirée : 0
+OK   caddy, avec sa fermeture : codes : 0 0
+OK   caddy : résultats rendus : BUILDER_ARTIFACT_INPUTS CHAINS-GIT_COMMIT CHAINS-GIT_URL FERMETURE_ARTIFACT_INPUTS
+OK   caddy : fermeture annoncée : oci://sc-stockage.poc.test:5000/builds/fermetures/caddy@sha256:175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a
+OK   caddy : fichiers de la fermeture : 1193
+OK   T-7 version « v9.2.2 », tag sans v : 1 - tag v9.2.2 absent du dépôt
+OK   T-7 version « 9.2 » : 1 -
+OK   image de build « aucune » refusée : 0 1
+OK   fermeture vide refusée : 0 1
+OK   fermeture « aucunes » refusée : 0 1
+# fin 2026-12-31T15:09:11Z ; bilan : 14 OK, 0 KO

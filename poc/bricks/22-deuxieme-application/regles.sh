@@ -90,7 +90,8 @@ codes() { # cas, avant|apres
 R=porte.recette_declaree; F=porte.fermeture_plateforme
 juger() { egal "$1 $2, aujourd'hui" "$(codes "$2" avant)" "$3"; egal "$1 $2, règles neuves" "$(codes "$2" apres)" "$4"; }
 juger R-2 sample-app aucun aucun
-d=$(codes deb avant); egal "R-1b deb, règles neuves : même verdict qu'aujourd'hui" "$(codes deb apres)" "$d"
+juger R-1b deb aucun aucun
+juger R-1b deb-fermeture-manquante $F $F
 juger R-3 caddy aucun aucun
 juger R-4 caddy-sans-valeur aucun $R
 juger R-5 caddy-autre-tache aucun $R
@@ -108,6 +109,5 @@ egal "R-8 deb-aucune : fermeture refusée" "$(codes deb-aucune apres | grep -c $
 echo "  sample-app-aucune : $(codes sample-app-aucune apres) ; deb-aucune : $(codes deb-aucune apres)"
 egal "R-9 taskruns-seuls : aucune tâche vue" "$(codes taskruns-seuls apres | grep -c porte.taches_vues)" 1
 echo "  aujourd'hui : $(codes taskruns-seuls avant)"
-echo "  deb : $d"
 echo "# fin $(date -u +%FT%TZ) ; bilan : $n OK, $k KO"
 [ "$k" = 0 ]

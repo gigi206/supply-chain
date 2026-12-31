@@ -66,6 +66,8 @@ Tâche :
 | T-7 | `version` : `v2.11.9`, `9.2.2` ; `9.2`, `9.2.2 -X`, deux lignes | Acceptées ; refusées |
 | T-6 | `preparer-entrees` avec `aucune` | Aucun résultat de fermeture, pas de dossier `deps` |
 
+Ajouté le 31/12, après les premiers essais en C et avant de le lancer : **T-8**, même programme que « lien statique », sources montées au lieu d'être copiées, une seule étape. Attendu : même image (`2c053c4e`), et environ 2,1 Go de tmpfs au lieu de 3,5.
+
 **Point d'arrêt** : si R-5, R-7 ou T-1 échoue, le choix 2 est reposé au propriétaire.
 
 **Ce que l'étape B ne prouvera pas** : le vrai `ec validate image` avec la politique entière, Kata, BuildKit v0.34.1 et Tekton. En particulier, une recette contenant `$(nproc)` ou `$(VERSION)` n'est jugée que là. Tout cela vient à l'étape D.

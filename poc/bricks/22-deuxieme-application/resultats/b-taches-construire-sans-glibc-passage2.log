@@ -1,0 +1,12 @@
+# taches.sh construire-sans-glibc-passage2, 2026-12-31T15:09:32Z, dépôt 444a0562, script 0ca148ffdfbf5bad
+OK   image de build pour le C, digest : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+recette sha256:77000471d41425ca82f45015b72dfdf326fedab1789b2e49a0f7039398e83b13 ; fermeture : aucune
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f, 3 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+construction en 6 s : sha256:f666209808fbb8274d37bd7a94bd5fe129bd82fcd4a4aa26f3af80f0dad95959 ; tmpfs de BuildKit 3495 Mo
+OK   construction : code : 0
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 3495 Mo sur 4096
+IMAGE|sans-glibc|sha256:f666209808fbb8274d37bd7a94bd5fe129bd82fcd4a4aa26f3af80f0dad95959 ; contenu : ./essai
+dans la racine de l'image : chroot: échec de l'exécution de la commande '/essai' : No such file or directory (os error 2)
+OK   T-5b ne démarre pas : 0
+# fin 2026-12-31T15:09:42Z ; bilan : 3 OK, 0 KO
