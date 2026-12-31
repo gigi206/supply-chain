@@ -1,0 +1,160 @@
+# Brique 22, choix 2 (b) : règles de la porte. NON APPLIQUÉ (étape D, sous accord). Joué par regles.sh sur une copie de
+# poc/bricks/08-trust-plane/politique/porte/porte.rego : patch -p1 dans un dossier qui contient porte.rego.
+--- a/porte.rego
++++ b/porte.rego
+@@ -86,12 +86,16 @@
+ #   résultat attendu d'une préparation doit être présent et prouvé : une préparation qui n'en émet qu'une partie est refusée.
+ #   Hors du jugement (dette inscrite dans le README de la 06) : l'artefact de packaging (PACKAGING_ARTIFACT_INPUTS, poussé depuis
+ #   l'hôte sous entrees/, comme web/dist) et la provenance de l'image de build de construire-deb.
++#   Brique 22 : une application déclarée sans fermeture externe (attendu_fermeture = aucune) n'en doit pas. Voie image seulement, et
++#   seulement si chaque preparer-entrees a reçu « aucune » et n'a rendu aucun résultat de fermeture. Déclarer « aucune » et
++#   présenter autre chose est un refus.
+ # custom:
+ #   short_name: fermeture_plateforme
+ deny contains {"code": "porte.fermeture_plateforme", "msg": msg} if {
+ 	some task in lib.tasks_from_pipelinerun
+ 	_construction_ou_preparation(task)
+ 	count(_fermetures) == 0
++	not _aucune_fermeture_admise
+ 	msg := "construction sans fermeture lisible dans les résultats de sa préparation"
+ }
+ 
+@@ -101,6 +105,7 @@
+ 	_tache(task, nom)
+ 	some resultat, _ in resultats
+ 	not _lue(nom, resultat)
++	not _aucune_fermeture_admise
+ 	msg := sprintf("préparation %s sans fermeture lisible dans le résultat %s", [nom, resultat])
+ }
+ 
+@@ -111,6 +116,36 @@
+ 		[f.ref, f.resultat, f.forme, _motif(f)])
+ }
+ 
++deny contains {"code": "porte.fermeture_plateforme", "msg": msg} if {
++	rule_data.get("attendu_fermeture") == "aucune"
++	not _aucune_fermeture_admise
++	msg := "application déclarée sans fermeture externe, mais la provenance ne le montre pas (voie image, fermeture « aucune » à la préparation, aucun résultat de fermeture)"
++}
++
++_aucune_fermeture_admise if {
++	rule_data.get("attendu_fermeture") == "aucune"
++	not _hors_declaration
++	_presente("preparer-entrees")
++	every task in _constructions_ou_preparations {
++		_sans_fermeture(task)
++	}
++}
++
++_constructions_ou_preparations := [task |
++	some task in lib.tasks_from_pipelinerun
++	_construction_ou_preparation(task)
++]
++
++_sans_fermeture(task) if _tache(task, "construire-image")
++
++_sans_fermeture(task) if {
++	_tache(task, "preparer-entrees")
++	tekton.task_param(task, "fermeture") == "aucune"
++	every resultat in task.results {
++		not startswith(resultat.name, "FERMETURE")
++	}
++}
++
+ _construction_ou_preparation(task) if _construction(task)
+ 
+ _construction_ou_preparation(task) if {
+@@ -217,3 +252,93 @@
+ 	some task in lib.tasks_from_pipelinerun
+ 	_tache(task, nom)
+ }
++
++# METADATA
++# title: Recette et image de build de la déclaration
++# description: >-
++#   Brique 22 (décision du propriétaire du 31/12/2026, choix 2 (b)) : la recette d'une image vit dans la pipeline signée de son
++#   application et la tâche construire-image est commune ; rien d'autre ici ne lierait la recette à l'application. La règle compare les
++#   constructions de la provenance signée à la déclaration approuvée, dont les valeurs arrivent par ec validate image
++#   --extra-rule-data, comme la source attendue arrive par --images : attendu_tache (empreinte de construire-image, toujours exigée),
++#   attendu_recette et attendu_builder (dès que la tâche reçoit sa recette en paramètre), attendu_fermeture (gomod ou aucune).
++#   Elle juge les paramètres du TaskRun, donc aussi bien une pipeline inconnue. Elle ne s'applique qu'à une provenance qui contient
++#   construire-image, ou si une valeur attendue est donnée : ni deb ni rpm. Sans valeur attendue, refus, sauf image hors déclaration.
++# custom:
++#   short_name: recette_declaree
++deny contains {"code": "porte.recette_declaree", "msg": msg} if {
++	_declaration_requise
++	some msg in _ecarts_a_la_declaration
++}
++
++# Images de la plateforme antérieures aux déclarations d'application
++_images_hors_declaration := {"sc-stockage.poc.test:5000/builds/sample-app"}
++
++_hors_declaration if split(input.image.ref, "@")[0] in _images_hors_declaration
++
++_valeurs_attendues := {cle |
++	some cle in {"attendu_tache", "attendu_recette", "attendu_builder", "attendu_fermeture"}
++	rule_data.get(cle) != []
++}
++
++_declaration_requise if count(_valeurs_attendues) > 0
++
++_declaration_requise if {
++	_presente("construire-image")
++	not _hors_declaration
++}
++
++_empreinte_attendue(cle) := v if {
++	v := rule_data.get(cle)
++	regex.match(`^sha256:[0-9a-f]{64}$`, v)
++}
++
++_images_construites contains task if {
++	some task in lib.tasks_from_pipelinerun
++	_tache(task, "construire-image")
++}
++
++_ecarts_a_la_declaration contains "aucune empreinte de tâche attendue (attendu_tache) : image non déclarée, ou déclaration non transmise" if {
++	not _empreinte_attendue("attendu_tache")
++}
++
++_ecarts_a_la_declaration contains "aucune fermeture attendue (attendu_fermeture : gomod ou aucune)" if {
++	not rule_data.get("attendu_fermeture") in {"gomod", "aucune"}
++}
++
++_ecarts_a_la_declaration contains "aucune tâche construire-image dans la provenance d'une image déclarée" if {
++	count(_images_construites) == 0
++}
++
++_ecarts_a_la_declaration contains msg if {
++	some task in _images_construites
++	not _tache_declaree(task)
++	msg := sprintf("construire-image %s : tâche différente de celle de la déclaration", [_bundle(task)])
++}
++
++_ecarts_a_la_declaration contains msg if {
++	some task in _images_construites
++	not _recette_conforme(task)
++	msg := sprintf("construire-image : recette %v et image de build %v, différentes de la déclaration",
++		[_parametre(task, "recette-sha256"), _parametre(task, "builder")])
++}
++
++_bundle(task) := object.get(tekton.task_ref(task), "bundle", "")
++
++_tache_declaree(task) if split(_bundle(task), "@")[1] == _empreinte_attendue("attendu_tache")
++
++_parametre(task, nom) := tekton.task_param(task, nom) if {
++	tekton.task_param(task, nom)
++} else := "absente"
++
++# Recette en paramètre : les deux valeurs sont celles de la déclaration
++_recette_conforme(task) if {
++	_parametre(task, "recette-sha256") == _empreinte_attendue("attendu_recette")
++	_parametre(task, "builder") == _empreinte_attendue("attendu_builder")
++}
++
++# Recette inscrite dans la tâche (forme de la brique 21) : son empreinte suffit, et rien d'autre n'est annoncé ni reçu
++_recette_conforme(task) if {
++	_parametre(task, "recette-sha256") == "absente"
++	_parametre(task, "builder") == "absente"
++	count(_valeurs_attendues & {"attendu_recette", "attendu_builder"}) == 0
++}

@@ -1,0 +1,26 @@
+echec ⟹ count(_fermetures) == 0\n\tnot _aucune_fermeture_admise ⟹ count(_fermetures) == 0
+echec ⟹ not _lue(nom, resultat)\n\tnot _aucune_fermeture_admise ⟹ not _lue(nom, resultat)
+echec ⟹ rule_data.get("attendu_fermeture") == "aucune"\n\tnot _aucune_fermeture_admise ⟹ false
+echec ⟹ _aucune_fermeture_admise if {\n\trule_data.get("attendu_fermeture") == "aucune" ⟹ _aucune_fermeture_admise if {
+echec ⟹ not _hors_declaration\n\t_presente("preparer-entrees") ⟹ _presente("preparer-entrees")
+echec ⟹ \t_presente("preparer-entrees")\n ⟹ 
+echec ⟹ _sans_fermeture(task) if _tache(task, "construire-image") ⟹ _sans_fermeture(task) if _construction(task)
+echec ⟹ \t_tache(task, "preparer-entrees")\n\ttekton.task_param(task, "fermeture") == "aucune" ⟹ \ttekton.task_param(task, "fermeture") == "aucune"
+echec ⟹ \ttekton.task_param(task, "fermeture") == "aucune"\n ⟹ 
+echec ⟹ not startswith(resultat.name, "FERMETURE") ⟹ true
+echec ⟹ _images_hors_declaration := {"sc-stockage.poc.test:5000/builds/sample-app"} ⟹ _images_hors_declaration := set()
+echec ⟹ _hors_declaration if split(input.image.ref, "@")[0] in _images_hors_declaration ⟹ _hors_declaration if startswith(input.image.ref, "sc-stockage.poc.test:5000/builds/sample-app")
+echec ⟹ _declaration_requise if count(_valeurs_attendues) > 0 ⟹ 
+echec ⟹ \t_presente("construire-image")\n\tnot _hors_declaration ⟹ \tnot _hors_declaration
+echec ⟹ \t_presente("construire-image")\n\tnot _hors_declaration ⟹ \t_presente("construire-image")
+echec ⟹ regex.match(`^sha256:[0-9a-f]{64}$`, v) ⟹ is_string(v)
+echec ⟹ \tnot _empreinte_attendue("attendu_tache")\n ⟹ \tfalse\n
+echec ⟹ not rule_data.get("attendu_fermeture") in {"gomod", "aucune"} ⟹ false
+echec ⟹ count(_images_construites) == 0 ⟹ false
+echec ⟹ not _tache_declaree(task) ⟹ false
+echec ⟹ not _recette_conforme(task) ⟹ false
+echec ⟹ _parametre(task, "recette-sha256") == _empreinte_attendue("attendu_recette") ⟹ true
+echec ⟹ _parametre(task, "builder") == _empreinte_attendue("attendu_builder") ⟹ true
+echec ⟹ _parametre(task, "recette-sha256") == "absente" ⟹ true
+echec ⟹ _parametre(task, "builder") == "absente" ⟹ true
+echec ⟹ count(_valeurs_attendues & {"attendu_recette", "attendu_builder"}) == 0 ⟹ true
