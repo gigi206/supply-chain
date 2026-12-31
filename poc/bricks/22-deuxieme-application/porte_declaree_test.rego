@@ -115,6 +115,15 @@ test_sample_app_hors_declaration if {
 	"porte.recette_declaree" in _codes(_verdict(ref, [_nouvelle], _attendu))
 }
 
+# R-11 : hors déclaration, mais construite par une tâche qui reçoit sa recette ; un seul des paramètres suffit, même vide
+test_sample_app_recette_recue_refusee if {
+	ref := sprintf("%s/builds/sample-app@%s", [_reg, _f_hote])
+	every params in [_bons, {"recette": "FROM builder"}, {"recette-sha256": ""}, {"builder": _image_de_build}] {
+		"porte.recette_declaree" in _codes(_verdict(ref, [_prov_appli(_trois(_cons(_commune, params)))], {}))
+	}
+	not "porte.recette_declaree" in _codes(_verdict(ref, [_prov_appli(_trois(_cons(_commune, {"version": "x"})))], {}))
+}
+
 # Référence d'image absente de l'entrée : jugée comme une image déclarée
 test_reference_absente_refusee if {
 	some d in porte.deny with input as {"attestations": [_nouvelle]}

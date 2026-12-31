@@ -89,6 +89,8 @@ mount --bind "$W/entrees" "$W/entrees"; mount -o remount,ro,bind "$W/entrees"
 ( m=0; while :; do u=$(df -BM --output=used "$W/bk" | tail -1 | tr -dc 0-9); [ "$u" -le "$m" ] || { m=$u; echo "$m" > "$W/tmpfs"; }; sleep 0.5; done ) & s=$!
 c=0; sh "$W/script" || c=$?
 kill $s
+# en cas d'échec, le script s'arrête sans tuer buildkitd, qui garderait ce tmpfs en mémoire (sur la plateforme, il meurt avec le conteneur)
+pkill -f -- "--root $W/bk " || pkill -f -- "--root $W/bk\$" || true
 [ "$c" = 0 ] || { grep -hE 'no space|level=error' /tmp/bkd.log | tail -3 >&2; }
 exit $c
 L

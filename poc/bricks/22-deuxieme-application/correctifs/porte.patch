@@ -64,7 +64,7 @@
  _construction_ou_preparation(task) if _construction(task)
  
  _construction_ou_preparation(task) if {
-@@ -217,3 +252,93 @@
+@@ -217,3 +252,104 @@
  	some task in lib.tasks_from_pipelinerun
  	_tache(task, nom)
  }
@@ -102,6 +102,17 @@
 +	_presente("construire-image")
 +	not _hors_declaration
 +}
++
++# Une construction qui reçoit sa recette ou son image de build exige une déclaration, même pour une image hors déclaration :
++# sans cela, la tâche commune donnerait à sample-app n'importe quelle recette sans que rien ne la juge (R-11)
++_declaration_requise if {
++	some task in lib.tasks_from_pipelinerun
++	_tache(task, "construire-image")
++	some nom in {"recette", "recette-sha256", "builder"}
++	_parametre_recu(task, nom)
++}
++
++_parametre_recu(task, nom) if is_string(tekton.task_param(task, nom))
 +
 +_empreinte_attendue(cle) := v if {
 +	v := rule_data.get(cle)

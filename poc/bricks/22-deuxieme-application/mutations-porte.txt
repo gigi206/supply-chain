@@ -13,6 +13,11 @@ echec ⟹ _hors_declaration if split(input.image.ref, "@")[0] in _images_hors_de
 echec ⟹ _declaration_requise if count(_valeurs_attendues) > 0 ⟹ 
 echec ⟹ \t_presente("construire-image")\n\tnot _hors_declaration ⟹ \tnot _hors_declaration
 echec ⟹ \t_presente("construire-image")\n\tnot _hors_declaration ⟹ \t_presente("construire-image")
+echec ⟹ \t_tache(task, "construire-image")\n\tsome nom in {"recette", "recette-sha256", "builder"} ⟹ \tsome nom in {"recette", "recette-sha256", "builder"}
+echec ⟹ {"recette", "recette-sha256", "builder"} ⟹ {"recette-sha256", "builder"}
+echec ⟹ {"recette", "recette-sha256", "builder"} ⟹ {"recette", "builder"}
+echec ⟹ {"recette", "recette-sha256", "builder"} ⟹ {"recette", "recette-sha256"}
+echec ⟹ \t_parametre_recu(task, nom)\n ⟹ \tfalse\n
 echec ⟹ regex.match(`^sha256:[0-9a-f]{64}$`, v) ⟹ is_string(v)
 survit ⟹ \tnot _empreinte_attendue("attendu_tache")\n ⟹ \tfalse\n
 echec ⟹ not rule_data.get("attendu_fermeture") in {"gomod", "aucune"} ⟹ false
