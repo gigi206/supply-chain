@@ -159,6 +159,7 @@ CAS = {  # nom : provenances, fermetures, source, valeurs attendues, liste
     "gomod-sans-fermeture": (SANS_F, [], SC, NEUVE, ETENDUE),
     "sample-app-aucune": (SA, SAF, SS, AUCUNE, ETENDUE),
     "deb-aucune": (DEB, DEBF + DEB_SRC, SS, AUCUNE, EPOQUE),
+    "sample-app-autre-tache": (par(CADDY_T, provs=SA), SAF, SS, {}, LISTE),
     "sample-app-commune": (par(COMMUNE, provs=SA, **BON), SAF, SS, {}, ETENDUE),
     "sample-app-commune-declaree": (par(COMMUNE, provs=SA, **BON), SAF, SS, NEUVE, ETENDUE),
     "commune-deux-dont-une-mauvaise": (doubler(par(COMMUNE, **BON), recette_sha256=AUTRE), CAF, SC, NEUVE, ETENDUE),

@@ -70,6 +70,8 @@ Ajouté le 31/12, après les premiers essais en C et avant de le lancer : **T-8*
 
 Ajouté le 31/12 après la relecture du bilan, avant de le lancer : **R-11**, `sample-app` construite par la tâche commune, sans valeur attendue. Voulu : `porte.recette_declaree`. Prédit avec la règle actuelle : **admise, à tort**, car l'exemption tient au seul nom de l'image. Avec des valeurs attendues justes : admise.
 
+Ajouté le 31/12 après la seconde relecture, avant de le lancer : **R-12**, `sample-app` construite par la tâche de caddy, sans valeur attendue. Prédit : admise, avant comme après la règle ; c'est une limite connue, pas un résultat voulu.
+
 **Point d'arrêt** : si R-5, R-7 ou T-1 échoue, le choix 2 est reposé au propriétaire.
 
 **Ce que l'étape B ne prouvera pas** : le vrai `ec validate image` avec la politique entière, Kata, BuildKit v0.34.1 et Tekton. En particulier, une recette contenant `$(nproc)` ou `$(VERSION)` n'est jugée que là. Tout cela vient à l'étape D.
