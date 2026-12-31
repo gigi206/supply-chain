@@ -833,6 +833,8 @@ Aucune autre brique n'emploie ces dossiers (cherché dans les scripts de la prin
   sur l'hôte avec la clé publique du dépôt. Niveaux : `SLSA_BUILD_LEVEL_3`, `POC_REPLAY_BIT_IDENTIQUE`.
 - **Pas encore publiée** : la VSA n'est que dans git. Le contrôle 6 de la porte refuse toujours `96f729be`. R-6 à R-9 restent à mesurer (étape 3, second accord).
 - `sc-replay` éteinte, réseau `supply-chain-replay` inactif. Go 1.26.12 y reste installé.
+- **Étape 3 relue dans le vrai code** (`politique.sh:1333`, `preuves.sh:2853`), après l'erreur ci-dessus : elle ne lit ni OpenBao ni aucun secret, sauf `zot-poc-replay.password` à la publication et `controle.key` pour Loki.
+  Elle supprime et recrée les Jobs `porte-reelle-avant` et `porte-reelle-apres`. Limite d'affichage : `referrers()` compte les VSA d'`APP_DIGEST` (`f5e6bcb0`), pas de `96f729be` ; le pilote compte celles de `96f729be` lui-même (`vsa_zot`).
 
 ## I8 : épinglages de la principale, préparation à sec (prédictions écrites à 2026-12-31T09:24:43Z, avant le script)
 
