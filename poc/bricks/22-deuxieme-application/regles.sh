@@ -102,6 +102,10 @@ juger R-7 commune-sans-recette aucun $R
 juger R-7 commune-autre-recette aucun $R
 juger R-7 commune-autre-builder aucun $R
 juger R-7 tache-approuvee-bons-parametres aucun $R
+juger R-7 commune-deux-dont-une-mauvaise aucun $R
+juger R-7 commune-valeur-mal-formee aucun $R
+juger R-11 sample-app-commune aucun $R
+juger R-11 sample-app-commune-declaree aucun aucun
 juger R-8 aucune $F aucun
 juger R-8 aucune-mais-fermeture aucun $F
 juger R-8 gomod-sans-fermeture $F $F

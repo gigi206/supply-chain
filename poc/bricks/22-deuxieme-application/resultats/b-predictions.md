@@ -68,6 +68,8 @@ Tâche :
 
 Ajouté le 31/12, après les premiers essais en C et avant de le lancer : **T-8**, même programme que « lien statique », sources montées au lieu d'être copiées, une seule étape. Attendu : même image (`2c053c4e`), et environ 2,1 Go de tmpfs au lieu de 3,5.
 
+Ajouté le 31/12 après la relecture du bilan, avant de le lancer : **R-11**, `sample-app` construite par la tâche commune, sans valeur attendue. Voulu : `porte.recette_declaree`. Prédit avec la règle actuelle : **admise, à tort**, car l'exemption tient au seul nom de l'image. Avec des valeurs attendues justes : admise.
+
 **Point d'arrêt** : si R-5, R-7 ou T-1 échoue, le choix 2 est reposé au propriétaire.
 
 **Ce que l'étape B ne prouvera pas** : le vrai `ec validate image` avec la politique entière, Kata, BuildKit v0.34.1 et Tekton. En particulier, une recette contenant `$(nproc)` ou `$(VERSION)` n'est jugée que là. Tout cela vient à l'étape D.

@@ -122,6 +122,21 @@ def par(digest, provs=CA, **p):
     return modifier(provs, "construire-image", construire(digest, **p))
 
 
+def doubler(provs, **change):
+    """FABRIQUÉ : ajoute une seconde construire-image, dont un paramètre diffère."""
+    r = copy.deepcopy(provs)
+    for p in r:
+        deps = p["predicate"]["buildDefinition"]["resolvedDependencies"]
+        for d in list(deps):
+            if d.get("content"):
+                tr = json.loads(base64.b64decode(d["content"]))
+                if tr["metadata"]["labels"]["tekton.dev/task"] == "construire-image":
+                    for x in tr["spec"]["params"]:
+                        x["value"] = change.get(x["name"].replace("-", "_"), x["value"])
+                    deps.append({**d, "content": base64.b64encode(json.dumps(tr).encode()).decode()})
+    return r
+
+
 SANS_F = modifier(par(COMMUNE, **BON), "preparer-entrees", sans_fermeture)
 SEULS = [p for p in CA if "taskRef" in p["predicate"]["buildDefinition"]["externalParameters"]["runSpec"]]
 assert len(SEULS) == 2
@@ -144,6 +159,10 @@ CAS = {  # nom : provenances, fermetures, source, valeurs attendues, liste
     "gomod-sans-fermeture": (SANS_F, [], SC, NEUVE, ETENDUE),
     "sample-app-aucune": (SA, SAF, SS, AUCUNE, ETENDUE),
     "deb-aucune": (DEB, DEBF + DEB_SRC, SS, AUCUNE, EPOQUE),
+    "sample-app-commune": (par(COMMUNE, provs=SA, **BON), SAF, SS, {}, ETENDUE),
+    "sample-app-commune-declaree": (par(COMMUNE, provs=SA, **BON), SAF, SS, NEUVE, ETENDUE),
+    "commune-deux-dont-une-mauvaise": (doubler(par(COMMUNE, **BON), recette_sha256=AUTRE), CAF, SC, NEUVE, ETENDUE),
+    "commune-valeur-mal-formee": (par(COMMUNE, recette_sha256="absente", builder=BUILDER), CAF, SC, {**NEUVE, "attendu_recette": "absente"}, ETENDUE),
     "taskruns-seuls": (SEULS, CAF, SC, DECL, LISTE),
 }
 for nom, (provs, ferms, (depot, c), valeurs, lst) in CAS.items():
