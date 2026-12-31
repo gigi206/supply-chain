@@ -8,7 +8,7 @@ Ouverte sur « 1 », verbatim (2026-12-31T11:04:33Z), à la question « Quel cha
 
 Le numéro 22 est **proposé**. La brique n'est inscrite ni au README racine ni dans docs/03 tant que son seuil et son estimation ne sont pas validés.
 
-Note écrite le 2026-12-31T11:06:42Z. Lectures : le dépôt, le cache de l'hôte et les fichiers de packaging tirés le 10/12. Aucun réseau, cluster non relu.
+Note ouverte le 2026-12-31T11:06:42Z, complétée le même jour. Lectures : le dépôt, le cache de l'hôte et les fichiers de packaging tirés le 10/12. Aucun réseau, cluster non relu.
 
 ## Ce que caddy a appris
 
@@ -81,14 +81,16 @@ Posé après le choix 2. Avis sans mesure, fait de lectures :
 
 **valkey pose quatre questions que Go cachait** :
 
-1. **La porte refuse toute construction sans fermeture de dépendances** (`porte.fermeture_plateforme`). Il faudra pouvoir déclarer « aucune dépendance », et le prouver plutôt que l'affirmer. La forme « aucune dépendance » viendrait de la déclaration approuvée, jamais d'un paramètre de qui lance ; elle serait posée avec la règle du choix 2, dans le même changement de politique. **ripgrep et httpie touchent la même règle** : elle ne connaît que `gomod` et `deb` (`_attendues` de [porte.rego](../08-trust-plane/politique/porte/porte.rego)).
+1. **La porte refuse toute construction sans fermeture de dépendances** (`porte.fermeture_plateforme`). Il faudra pouvoir déclarer « aucune fermeture externe ». Ce n'est pas « aucune dépendance » : valkey embarque les siennes, huit selon le `.spec` de Fedora. La preuve existe en partie : la construction tourne sans réseau, donc rien d'autre que le dépôt et l'image de build ne peut y entrer. Cette forme viendrait de la déclaration approuvée, jamais d'un paramètre de qui lance ; elle serait posée avec la règle du choix 2, dans le même changement de politique. **ripgrep et httpie touchent la même règle** : elle ne connaît que `gomod` et `deb` (`_attendues` de [porte.rego](../08-trust-plane/politique/porte/porte.rego)).
 2. **Le scan serait probablement aveugle.** Le nom valkey n'apparaît pas dans le binaire de Syft 1.38.0, et un programme C n'a pas de liste de modules comme Go. Les bibliothèques copiées dans son dépôt (jemalloc, Lua) auraient le même défaut. C'est le choix 6 qui revient. Le [script de scan](../07a-sbom-grype/politique/scanner.sh) refuse un artefact où il ne trouve aucun paquet versionné : valkey seul dans une image vide serait probablement **refusé**. Sur une base Debian, il passerait grâce aux paquets de la base, **sans que valkey soit vu**. Lu, non mesuré.
-3. **L'image de build** : `sbuild-debian13`, poussée dans Zot par la 06 (présence non relue), contient gcc, make et python3 (`paquets.txt` de la 06), que le Makefile de valkey cherche. Suffit-elle ? Non essayé.
+   - **Ce qui le rendrait visible, mesuré le 31/12** avec Grype 0.104.1, hors ligne, base du 30/11 ([script](valkey-grype.py), [journal](resultats/valkey-grype.log)) : un composant valkey 8.0.0 écrit à la main donne 19 à 21 avis s'il porte un CPE, 22 avec la purl `bitnami`, **0 avec une purl `github` ou `generic`**. Un nom et une version ne suffisent donc pas.
+   - **Limites** : ce composant serait inscrit depuis la déclaration, pas observé dans l'image. Il faudrait retoucher `scanner.sh`, qui sert à tous les scans planifiés. Que ses étapes gardent le CPE n'est pas vérifié. La version 9.2.1 donne 0 avis dans cette base.
+3. **L'image de build** : `sbuild-debian13` (`627a3614`), poussée dans Zot par la 06, est aussi sur l'hôte, empreintes relues le 31/12. Elle contient gcc, make et python3 (`paquets.txt` de la 06), que le Makefile de valkey cherche. Suffit-elle ? Non essayé.
 4. **L'image d'exécution.** caddy tient seul dans une image vide (`FROM scratch`). valkey, en C, demande un lien statique ou une image de base avec la glibc, à épingler et à tenir à jour. Non essayé.
 
 Deux autres risques, lus dans les Makefile tirés le 10/12 (branche de développement, pas une version publiée) :
 
-- **Reproductibilité** : `src/Makefile` lance `mkreleasehdr.sh`, qui écrit un en-tête de version. Ce script n'est pas dans le cache : à lire à l'étape C, pour savoir s'il inscrit la machine ou la date.
+- **Reproductibilité** : `src/Makefile` lance `mkreleasehdr.sh`, qui écrit un en-tête de version. Ce script n'est pas dans le cache : à lire à l'étape C, pour savoir s'il inscrit le nom de la machine, la date ou l'état git.
 - **Réseau** : `deps/Makefile` lance un `git clone` (gtest-parallel) pour les tests. La construction n'en a pas besoin ; la recette ne doit pas appeler cette cible.
 
 Périmètre de l'essai : le serveur et ses outils, sans TLS, sans systemd et sans zstd. TLS et zstd sont absents par défaut ; systemd est cherché sur la machine de construction : la recette doit écrire `USE_SYSTEMD=no`. La suite de tests de valkey n'est pas jouée ; un démarrage et une commande `PING` tiennent lieu d'essai. Le code n'est jamais modifié : ce qu'il faut régler passe par la recette.
@@ -114,10 +116,10 @@ Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile au
 
 ## Seuil proposé (à valider)
 
-1. **valkey construit, admis, rejoué.** Une version publiée de valkey est construite en image par la plateforme depuis une déclaration approuvée avant, sans modifier son code. Le SBOM de l'image montre valkey et sa version. La porte l'admet avec tous ses contrôles. L'image est rejouée au bit près dans le domaine de replay, 24 h au moins après.
+1. **valkey construit, admis, rejoué.** Une version publiée de valkey est construite en image par la plateforme depuis une déclaration approuvée avant, sans modifier son code. Le scan voit valkey : son SBOM le nomme sous une forme pour laquelle Grype rend au moins un avis quand la version est ancienne (témoin positif). La porte l'admet avec tous ses contrôles. L'image est rejouée au bit près dans le domaine de replay, 24 h au moins après, sauf si le propriétaire lève ce délai.
 2. **Une seule tâche pour les deux applications.** La tâche commune reconstruit caddy au bit près (`df740531`), sur l'hôte puis en pod d'essai, sans rien publier : une construction publiée ajouterait à cette image une provenance neuve, que la porte jugerait à la place de l'ancienne. Aucune tâche n'est signée pour valkey seul.
 3. **La recette est liée à l'application.** La vraie porte refuse une image réellement construite avec une recette autre que celle de la déclaration. C'est ce qui manquait à la 21 ; l'essai demande une pipeline signée, sous un nom d'essai, dont le bundle est retiré de Zot ensuite, sous accord. `sample-app` reste admise par la vraie porte.
-4. **« Aucune dépendance » n'ouvre pas de trou.** Mesuré sur les règles : une application qui a une fermeture et ne la donne pas reste refusée ; seule une application déclarée sans dépendance passe sans fermeture. Les autres refus (recette modifiée, image de build non déclarée) sont mesurés de la même façon.
+4. **« Aucune fermeture externe » n'ouvre pas de trou.** Mesuré sur les règles : une application qui a une fermeture et ne la donne pas reste refusée ; seule une application déclarée ainsi passe sans fermeture. Les autres refus (recette modifiée, image de build non déclarée) sont mesurés de la même façon.
 
 **Hors du seuil, à inscrire comme réserves** : cargo, pip et npm ; les bibliothèques copiées dans le dépôt de valkey (jemalloc, Lua et autres), que le scan ne verra sans doute pas ; les tests de valkey ; TLS ; rpm et deb.
 
@@ -126,10 +128,10 @@ Troisième point renvoyé à la deuxième application. `rebuild.sh` recompile au
 | Étape | Contenu | Accords à demander | Effort |
 |---|---|---|---|
 | A | Cette note, les choix | Les choix | 1 h |
-| B | Règles de la porte (recette liée, aucune dépendance) et tâche commune sur l'hôte, caddy en témoin. Les essais lisent des copies d'exemple, pas `applications/caddy.json`, qui est en vigueur | Aucun : local, sans réseau | 4 h |
-| C | valkey sur l'hôte : recette, image d'exécution, version au SBOM, deux constructions identiques | Téléchargement des sources | 3 h |
-| D | Forgejo, pod d'essai, signature, politique, construction | VM, signature, pose dans le cluster, écritures dans Zot | 4 h |
-| E | Outils de rejeu, scan, rejeu après 24 h, VSA, porte, refus, bilan | VM, descellement, publication de la VSA | 6 h |
+| B | Règles de la porte (recette liée, aucune fermeture externe) et tâche commune sur l'hôte, caddy en témoin. Les essais lisent des copies d'exemple, pas `applications/caddy.json`, qui est en vigueur | Aucun : local, sans réseau (image de build de caddy présente, empreintes relues) | 4 h |
+| C | valkey sur l'hôte : recette, image d'exécution, version au SBOM, deux constructions identiques | Téléchargement des sources ; image de base d'exécution, sauf lien statique ou base déjà produite par la plateforme | 3 h |
+| D | Forgejo, pod d'essai, signature, politique, construction | VM, lecture de qui peut créer un TaskRun (condition 1 du choix 2), signature, pose dans le cluster, écritures dans Zot | 4 h |
+| E | Outils de rejeu, scan, rejeu après 24 h, VSA, porte, refus, bilan | VM, descellement, retouche du script de scan en service, publication de la VSA | 6 h |
 
 Total : **18 h d'effort, soit environ 0,45 pw** ; décision du propriétaire au-delà de 36 h. Même méthode que la 21 (écarts d'au plus une heure entre commits). Seul repère : caddy, 8,0 h relevées pour 28 h estimées. **Confiance faible** : la règle, le langage et la version au scan sont neufs. L'horloge sera plus longue, avec les 24 h du rejeu.
 
@@ -141,4 +143,4 @@ Total : **18 h d'effort, soit environ 0,45 pw** ; décision du propriétaire au-
 - Choix entre Hermeto et closure.
 - Migration de `sample-app` vers la tâche commune : à voir après le bilan.
 
-*Relue par le conseiller après `4a0360ff`, après `be80e1fb` (choix 2 refondu), puis en entier après `4f5275ff`. L'avis sur l'application a été relu après `6173d4f2`, puis corrigé selon ses remarques ; ces corrections, les deux conditions et la décision du choix 2 ne sont pas relues.*
+*Relue par le conseiller après `4a0360ff`, `be80e1fb`, `4f5275ff`, `6173d4f2` (application) et `ef21db23` (seuil et estimation), corrigée chaque fois selon ses remarques. Les corrections qui ont suivi `ef21db23`, mesure de Grype comprise, ne sont pas relues.*
