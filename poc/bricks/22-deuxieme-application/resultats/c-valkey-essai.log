@@ -1,0 +1,20 @@
+# valkey-essai.sh, 2026-12-31T15:41:45Z, dépôt ddccda61, script 6eb894810a1382f8
+## C-5
+OK   même image : sha256:32b71aee64fede407f53e7914514b3658397634e18a64f5b415761e9e7530704
+OK   mêmes fichiers : 25f1e69d0f64d403
+  chemins ou noms de l'hôte dans le serveur : 0
+## C-4
+OK   bibliothèques demandées, toutes dans l'image : 
+OK   PING : PONG
+OK   écrire puis lire : OK 42
+OK   script Lua : 43
+OK   version vue par le client : 9.2.2
+OK   arrêt : code : 0
+  avertissements du serveur : 2
+    Warning: Failed to configure LOCALE derived from the environment variables, using the default locale 'C'.
+    Valkey is now ready to exit, bye bye...
+## C-7 scan de l'image, versions épinglées par mise, sans réseau
+OK   Syft 1.38.0 : code : 0
+  paquets vus : 1 : gcc-14 14.2.0-19 (deb)
+OK   paquet nommé valkey, prédit absent : 0
+# fin 2026-12-31T15:41:47Z ; bilan : 10 OK, 0 KO
