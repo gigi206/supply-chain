@@ -810,3 +810,28 @@ Aucune autre brique n'emploie ces dossiers (cherché dans les scripts de la prin
 **Go 1.26.11 à remettre au besoin** : un nouveau rejeu de caddy l'exige dans `/usr/local/go` (`verifier_image.py:159`). L'archive reste dans `10/telechargements`.
 
 **R4 se lance en arrière-plan** (1 200 s lien coupé). S'il est interrompu : `virsh domif-getlink`, lien remis par `domif-setlink … up`, unité `replay-r4` arrêtée dans la VM, journal renommé en `-1`, puis nouvelle demande.
+
+## I8 : épinglages de la principale, préparation à sec (prédictions écrites à 2026-12-31T09:24:43Z, avant le script)
+
+But : que les scripts de la principale désignent `96f729be` au lieu de `f5e6bcb0`. Rien n'est écrit sur la principale : `preparer-i8.sh` construit un seul correctif dans un clone jetable.
+
+### Trouvé à la lecture
+- **`replay.sh:363`, `FIN_BUILD`** : oublié par `epingler.py`. Avec la date du 24/11 par défaut, la garde des 24 h laisserait passer une reconstruction trop proche de la construction.
+- **Deux copies à faire sur l'hôte**, sinon `entrees-hote.sh` et `voie-d.sh` s'arrêtent : le module `toolchain@v0.0.1-go1.26.12.linux-amd64` dans `outils/gomodcache` (il n'est que dans `telecharge/`), et le layout de `reference/` vers `w/b04-1.26.12/app-layout`.
+- **`controle6` de `preuves.sh` ne change pas** : `$n` y est le nombre de VSA lues dans Zot, pas une constante (1 pour `96f729be`).
+- **La VSA** : `rejeu.sh:256` la repousse depuis `10/resultats/<image>` et la compare au manifeste archivé, qui n'existe qu'après la poussée dans Zot. I8 s'applique donc après l'étape 3 de I7.
+- **`dates-git.tsv` vient après** : `releve-dates.py` lit Zot et l'historique git de la principale ; à relancer une fois I8 commitée, `sc-stockage` allumée. `releve-zot.sh` attend dès I8 les attestations de `96f729be`.
+- **caddy** : après I8, un rejeu de zéro ne referait plus l'image de build `8c11e856`. Le choix revient au propriétaire et à l'autre session ; I8 ne le règle pas.
+- `redemarrer.sh:27` cite encore `3a7ca1b1` : antérieur à ce passage, laissé et signalé.
+
+### Prédictions
+| N° | Objet | Prédiction |
+|---|---|---|
+| E-1 | Trois correctifs enchaînés sur la tête de la principale (`epingler.py`, `correctif-liste.py`, `completer-i8.py`) | s'appliquent ; 24 remplacements sur 25 pour le premier (le deb attend) |
+| E-2 | Liste revue | une référence de plus (`publier-essai@ec4b9a4b`, en premier sous sa clé), aucune retirée ; tests de la porte tous passés |
+| E-3 | Signatures versionnées contre gabarits rendus (`construction.sh:168`, `politique.sh:523`) | les deux passent après, et échouent si l'on garde l'ancien fichier signé |
+| E-4 | `entrees-hote.sh` du clone, sur l'hôte tel quel | 2 écarts de plus qu'avant le correctif : l'image et la chaîne Go de la voie D |
+| E-5 | `entrees-hote.sh` du clone, avec les deux copies simulées par des liens | aucun écart de plus qu'avant le correctif |
+| E-6 | Anciennes valeurs dans le code vivant (hors commentaires) des briques 08, 10, 07a, 06 | aucune, sauf la liste revue, le VEX de `f5e6bcb0` et `releve-zot.sh` |
+| E-7 | Sans la VSA archivée | correctif refusé, motif « VSA absente » ; avec `--essai`, produit et marqué incomplet |
+| E-8 | Fichiers touchés | que des fichiers sous `poc/` et `mise.toml` ; README de la 01 jamais touché |
