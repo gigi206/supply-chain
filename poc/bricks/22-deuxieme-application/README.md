@@ -60,6 +60,11 @@ Reste par application dans les trois cas : le miroir et le fork dans Forgejo, la
 
 En cas d'échec, le choix est reposé.
 
+**Deux conditions du conseiller** (relecture du 31/12, après `4f5275ff` ; avis (b) maintenu, choix non tranché par le propriétaire) :
+
+1. **Avant de signer la tâche commune (étape D)**, relire dans le cluster qui peut créer un TaskRun dans `builds`. Cette lecture se demande. Dans les fichiers, les opérateurs n'ont que la lecture ([droits](../08-trust-plane/politique/droits.yaml)), et la clé qui signe les tâches est sur l'hôte, chez l'administrateur. Celui qui pourrait lancer ce TaskRun peut donc déjà signer une tâche : (b) ne lui ouvre rien de neuf. Lu, non mesuré.
+2. **À l'étape B, essayer d'abord la comparaison des paramètres de la tâche** (recette et image de build) dans la provenance, plutôt que l'empreinte de la pipeline. Elle devrait juger de la même façon une pipeline et un TaskRun direct ; l'empreinte de la pipeline ne couvrirait pas le second. À prouver sur l'hôte.
+
 ### Ensuite : quelle application
 
 À poser après le choix 2. Avis à ce stade, sans mesure :
@@ -121,4 +126,4 @@ Total : **18 h d'effort, soit environ 0,45 pw** ; décision du propriétaire au-
 - Choix entre Hermeto et closure.
 - Migration de `sample-app` vers la tâche commune : à voir après le bilan.
 
-*Relue par le conseiller après le premier commit de cette note (`4a0360ff`) ; le tableau du choix 2 et sa recommandation, refondus, ont été relus après `be80e1fb`. Les retouches qui ont suivi ne sont pas relues.*
+*Relue par le conseiller après `4a0360ff`, après `be80e1fb` (choix 2 refondu), puis en entier après `4f5275ff`. Seul l'ajout de ses deux conditions, au choix 2, n'est pas relu.*
