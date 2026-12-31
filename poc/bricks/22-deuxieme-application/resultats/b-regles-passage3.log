@@ -1,0 +1,167 @@
+# regles.sh, 2026-12-31T15:10:23Z, dépôt 7e12732b, ec v0.10.42, bibliothèque arbre 0fd26021bb08582553f392565ca0faf316c51229
+  d266102c8332abdbb84642b0c9ccc58df97013d7dc578db845f530732602ec5c  poc/bricks/22-deuxieme-application/regles.sh
+  fcc832ac8cda180aaa871938c855f2135553019017a823f7976d66a7d94e37e1  poc/bricks/22-deuxieme-application/regles.py
+  d6abcdf3457554ee16a224bf33ddfded64ee7b5711e5e0f74e257e84081f852b  poc/bricks/22-deuxieme-application/regles-banc.rego
+  3b91967a53256275d8edab3efb20c1b6ab2da24e1b57d777dd70826fd9202655  poc/bricks/22-deuxieme-application/porte_declaree_test.rego
+  a68c8e755b4e8f9df8ad4e2a554314aec222b4ba82bb12241e33c08a28ba1afb  poc/bricks/22-deuxieme-application/mutations-porte.txt
+  3585a8703602e93916e010482cae28b513c04e33d5f08384a8a93b312510c11b  poc/bricks/22-deuxieme-application/correctifs/porte.patch
+  f16c81acc094b3f2fa8036baf3a734fef4ab6b7c3fd29129a4cac4e9480b8398  poc/bricks/08-trust-plane/politique/porte/porte.rego
+  c7d00908bec49fdbebba81f60b20e6e9de1ebc936b8e0170aa4c9eeb925f07f1  poc/bricks/08-trust-plane/politique/porte/porte_test.rego
+  298a3dac56f9de9d8c33c5bf1f8727fd5ce6f5aa2ba3c16a8c046d7ddd9b116e  poc/bricks/08-trust-plane/politique/porte/taches.yml
+OK   correctif appliqué à la copie : 0
+## 1. tests
+OK   ec opa check : 0
+OK   témoin : règles d'aujourd'hui, tests d'aujourd'hui : PASS: 39/39
+OK   R-1 règles neuves, tests d'aujourd'hui : PASS: 39/39
+OK   règles neuves, tous les tests : PASS: 68/68
+## 2. mutations : chaque condition retirée ou changée tour à tour (« survit » de la 22 : sans tâche attendue, la comparaison des tâches refuse aussi ; reste pour son message)
+57
+OK   03 count(_fermetures) == 0 ⟹ (retirée) : echec
+       22 : test_deb_accepte test_deb_prepare_par_preparer_entrees_refuse test_declaree_admise test_declaree_autre_builder_refuse test_declaree_autre_recette_refu
+OK   03 regex.match(`^sha256:[0-9a-f]{64}$`, r.digest) ⟹ (retirée) : echec
+       1 : test_fermeture_sans_digest_refusee
+OK   03 st.predicateType == lib.slsa_provenance_predicate_type_v1 ⟹ (retirée) : survit
+OK   03 st.predicate.buildDefinition.buildType == lib.tekton_slsav1_pipeline_run ⟹ (retirée) : echec
+       1 : test_build_type_autre_refuse
+OK   03 builder.id in rule_data.get("allowed_builder_ids") ⟹ (retirée) : echec
+       1 : test_builder_inconnu_refuse
+OK   03 regex.match(`^[^/]+/builds/fermetures/`, f.depot) ⟹ (retirée) : echec
+       1 : test_depot_hors_builds_fermetures_refuse
+OK   03 s.name == f.depot ⟹ (retirée) : echec
+       1 : test_sujet_autre_nom_refuse
+OK   03 sprintf("sha256:%s", [s.digest.sha256]) == f.digest ⟹ (retirée) : echec
+       1 : test_sujet_autre_digest_refuse
+OK   03 count(taches) == 2 ⟹ (retirée) : echec
+       2 : test_tache_en_double_refusee test_tache_en_trop_refusee
+OK   03 count(tekton.untrusted_task_refs(taches, {})) == 0 ⟹ (retirée) : echec
+       2 : test_deb_prefetch_deb_hors_liste_refuse test_tache_hors_liste_revue_refusee
+OK   03 tekton.task_result(p, "IMAGE_URL") == f.depot ⟹ (retirée) : echec
+       1 : test_image_url_autre_refuse
+OK   03 tekton.task_result(p, "IMAGE_DIGEST") == f.digest ⟹ (retirée) : echec
+       2 : test_deb_digest_publie_different_refuse test_digest_publie_different_refuse
+OK   03 tekton.task_result(q, "CHAINS-GIT_URL") == f.git ⟹ (retirée) : echec
+       2 : test_autre_depot_forgejo_refuse test_deb_fermeture_sources_autre_depot_forgejo_refusee
+OK   06 _constructions := {"construire-image", "construire-deb"} ⟹ _constructions := {"construire-image"} : echec
+       6 : test_aucune_avec_une_construction_deb_refusee test_deb_bundle_sous_autre_nom_hors_kata_refuse test_deb_hors_kata_refuse test_deb_nom_seul_hors_kata_re
+OK   06 _tache(task, nom) if tekton.task_ref(task).name == nom ⟹ _tache(task, nom) if false : echec
+       1 : test_deb_nom_seul_hors_kata_refuse
+OK   06 split(b, "@")[0] == sprintf("sc-stockage.poc.test:5000/tekton/tasks/%s", [nom]) ⟹ false : echec
+       1 : test_deb_bundle_sous_autre_nom_hors_kata_refuse
+OK   06 "preparer-entrees": {"FERMETURE_ARTIFACT_INPUTS": "gomod"}, ⟹ "preparer-entrees": {"FERMETURE_ARTIFACT_INPUTS": "deb"}, : echec
+       21 : test_deb_prepare_par_preparer_entrees_refuse test_declaree_admise test_declaree_autre_builder_refuse test_declaree_autre_recette_refusee test_declaree
+OK   06 "FERMETURE_DEB_ARTIFACT_INPUTS": "deb", "FERMETURE_SOURCES_ARTIFACT_INPUTS": "gomod" ⟹ "FERMETURE_SOURCES_ARTIFACT_INPUTS": "gomod" : echec
+       6 : test_deb_digest_publie_different_refuse test_deb_fermeture_deb_sans_digest_refusee test_deb_fermeture_gomod_comme_deb_refusee test_deb_fermetures_perm
+OK   06 "FERMETURE_DEB_ARTIFACT_INPUTS": "deb", "FERMETURE_SOURCES_ARTIFACT_INPUTS": "gomod" ⟹ "FERMETURE_DEB_ARTIFACT_INPUTS": "deb" : echec
+       3 : test_deb_fermeture_sources_autre_depot_forgejo_refusee test_deb_fermetures_permutees_refusees test_deb_sans_fermeture_sources_refuse
+OK   06 "FERMETURE_DEB_ARTIFACT_INPUTS": "deb", "FERMETURE_SOURCES_ARTIFACT_INPUTS": "gomod" ⟹ "FERMETURE_DEB_ARTIFACT_INPUTS": "gomod", "FERMETURE_SOURCES : echec
+       2 : test_deb_accepte test_deb_fermetures_permutees_refusees
+OK   06 "forme": forme, ⟹ "forme": "gomod", : echec
+       5 : test_deb_accepte test_deb_digest_publie_different_refuse test_deb_fermeture_gomod_comme_deb_refusee test_deb_fermetures_permutees_refusees test_deb_pr
+OK   06 count(_fermetures) == 0 ⟹ (retirée) : echec
+       22 : test_deb_accepte test_deb_prepare_par_preparer_entrees_refuse test_declaree_admise test_declaree_autre_builder_refuse test_declaree_autre_recette_refu
+OK   06 not _lue(nom, resultat) ⟹ (retirée) : echec
+       22 : test_deb_accepte test_deb_prepare_par_preparer_entrees_refuse test_declaree_admise test_declaree_autre_builder_refuse test_declaree_autre_recette_refu
+OK   06 f.preparation == nom ⟹ (retirée) : survit
+OK   06 f.resultat == resultat ⟹ (retirée) : echec
+       3 : test_deb_fermeture_deb_sans_digest_refusee test_deb_sans_fermeture_deb_refuse test_deb_sans_fermeture_sources_refuse
+OK   06 f.forme == "gomod" ⟹ (retirée) : echec
+       2 : test_deb_fermeture_gomod_comme_deb_refusee test_deb_fermetures_permutees_refusees
+OK   06 f.forme == "deb" ⟹ (retirée) : echec
+       1 : test_deb_fermetures_permutees_refusees
+OK   06 tekton.task_ref(q).name == "prefetch-deb" ⟹ (retirée) : echec
+       2 : test_deb_fermeture_gomod_comme_deb_refusee test_deb_fermetures_permutees_refusees
+OK   06 _appariement := {"construire-deb": "preparer-deb"} ⟹ _appariement := {} : echec
+       2 : test_deb_prepare_par_preparer_entrees_refuse test_deb_sans_preparer_deb_refuse
+OK   06 _tache(task, construction) ⟹ (retirée) : echec
+       23 : test_aucune_declaree_deux_preparations_dont_une_mauvaise_refusee test_aucune_declaree_mais_fermeture_presente_refusee test_aucune_declaree_sans_parame
+OK   06 not _presente(preparation) ⟹ (retirée) : echec
+       1 : test_deb_accepte
+OK   22 count(_fermetures) == 0 not _aucune_fermeture_admise ⟹ count(_fermetures) == 0 : echec
+       1 : test_aucune_fermeture_admise
+OK   22 not _lue(nom, resultat) not _aucune_fermeture_admise ⟹ not _lue(nom, resultat) : echec
+       1 : test_aucune_fermeture_admise
+OK   22 rule_data.get("attendu_fermeture") == "aucune" not _aucune_fermeture_admise ⟹ false : echec
+       2 : test_aucune_declaree_deux_preparations_dont_une_mauvaise_refusee test_aucune_declaree_mais_fermeture_presente_refusee
+OK   22 _aucune_fermeture_admise if { rule_data.get("attendu_fermeture") == "aucune" ⟹ _aucune_fermeture_admise if { : echec
+       1 : test_aucune_fermeture_non_declaree_refusee
+OK   22 not _hors_declaration _presente("preparer-entrees") ⟹ _presente("preparer-entrees") : echec
+       1 : test_aucune_pour_sample_app_refusee
+OK   22 _presente("preparer-entrees") ⟹ (retirée) : echec
+       1 : test_aucune_declaree_sans_preparation_refusee
+OK   22 _sans_fermeture(task) if _tache(task, "construire-image") ⟹ _sans_fermeture(task) if _construction(task) : echec
+       1 : test_aucune_avec_une_construction_deb_refusee
+OK   22 _tache(task, "preparer-entrees") tekton.task_param(task, "fermeture") == "aucune" ⟹ tekton.task_param(task, "fermeture") == "aucune" : echec
+       1 : test_aucune_avec_une_preparation_deb_refusee
+OK   22 tekton.task_param(task, "fermeture") == "aucune" ⟹ (retirée) : echec
+       1 : test_aucune_declaree_sans_parametre_refusee
+OK   22 not startswith(resultat.name, "FERMETURE") ⟹ not startswith(resultat.name, "AUTRE") : echec
+       1 : test_aucune_declaree_mais_fermeture_presente_refusee
+OK   22 _images_hors_declaration := {"sc-stockage.poc.test:5000/builds/sample-app"} ⟹ _images_hors_declaration := set() : echec
+       2 : test_aucune_pour_sample_app_refusee test_sample_app_hors_declaration
+OK   22 _hors_declaration if split(input.image.ref, "@")[0] in _images_hors_declaration ⟹ _hors_declaration if startswith(input.image.ref, "sc-stockag : echec
+       1 : test_sample_app_hors_declaration
+OK   22 _declaration_requise if count(_valeurs_attendues) > 0 ⟹ (retirée) : echec
+       3 : test_declaree_sans_construction_refusee test_sample_app_hors_declaration test_taskruns_seuls_refuses
+OK   22 _presente("construire-image") not _hors_declaration ⟹ not _hors_declaration : echec
+       1 : test_deb_hors_de_la_regle
+OK   22 _presente("construire-image") not _hors_declaration ⟹ _presente("construire-image") : echec
+       1 : test_sample_app_hors_declaration
+OK   22 regex.match(`^sha256:[0-9a-f]{64}$`, v) ⟹ is_string(v) : echec
+       1 : test_declaree_valeurs_mal_formees_refusees
+OK   22 not _empreinte_attendue("attendu_tache") ⟹ false : survit
+OK   22 not rule_data.get("attendu_fermeture") in {"gomod", "aucune"} ⟹ false : echec
+       2 : test_declaree_fermeture_attendue_inconnue_refusee test_declaree_sans_fermeture_attendue_refusee
+OK   22 count(_images_construites) == 0 ⟹ false : echec
+       2 : test_declaree_sans_construction_refusee test_taskruns_seuls_refuses
+OK   22 not _tache_declaree(task) ⟹ false : echec
+       2 : test_declaree_autre_tache_refusee test_declaree_deux_constructions_dont_une_mauvaise_refusee
+OK   22 not _recette_conforme(task) ⟹ false : echec
+       8 : test_declaree_autre_builder_refuse test_declaree_autre_recette_refusee test_declaree_deux_constructions_dont_une_mauvaise_refusee test_declaree_formes
+OK   22 _parametre(task, "recette-sha256") == _empreinte_attendue("attendu_recette") ⟹ true : echec
+       4 : test_declaree_autre_recette_refusee test_declaree_deux_constructions_dont_une_mauvaise_refusee test_declaree_sans_recette_attendue_refusee test_declar
+OK   22 _parametre(task, "builder") == _empreinte_attendue("attendu_builder") ⟹ true : echec
+       3 : test_declaree_autre_builder_refuse test_declaree_sans_builder_attendu_refusee test_declaree_valeurs_mal_formees_refusees
+OK   22 _parametre(task, "recette-sha256") == "absente" ⟹ true : echec
+       1 : test_declaree_formes_melangees_refusees
+OK   22 _parametre(task, "builder") == "absente" ⟹ true : echec
+       1 : test_declaree_formes_melangees_refusees
+OK   22 count(_valeurs_attendues & {"attendu_recette", "attendu_builder"}) == 0 ⟹ true : echec
+       2 : test_declaree_formes_melangees_refusees test_declaree_recette_absente_refusee
+## 3. provenances réelles, règles d'aujourd'hui puis neuves
+18 cas écrits
+OK   R-2 sample-app, aujourd'hui : aucun
+OK   R-2 sample-app, règles neuves : aucun
+KO   R-1b deb, aujourd'hui : porte.fermeture_plateforme (attendu : aucun)
+KO   R-1b deb, règles neuves : porte.fermeture_plateforme (attendu : aucun)
+OK   R-1b deb-fermeture-manquante, aujourd'hui : porte.fermeture_plateforme
+OK   R-1b deb-fermeture-manquante, règles neuves : porte.fermeture_plateforme
+OK   R-3 caddy, aujourd'hui : aucun
+OK   R-3 caddy, règles neuves : aucun
+OK   R-4 caddy-sans-valeur, aujourd'hui : aucun
+OK   R-4 caddy-sans-valeur, règles neuves : porte.recette_declaree
+OK   R-5 caddy-autre-tache, aujourd'hui : aucun
+OK   R-5 caddy-autre-tache, règles neuves : porte.recette_declaree
+OK   R-6 commune, aujourd'hui : aucun
+OK   R-6 commune, règles neuves : aucun
+OK   R-6 commune-non-inscrite, aujourd'hui : trusted_task.trusted
+OK   R-6 commune-non-inscrite, règles neuves : trusted_task.trusted
+OK   R-7 commune-sans-recette, aujourd'hui : aucun
+OK   R-7 commune-sans-recette, règles neuves : porte.recette_declaree
+OK   R-7 commune-autre-recette, aujourd'hui : aucun
+OK   R-7 commune-autre-recette, règles neuves : porte.recette_declaree
+OK   R-7 commune-autre-builder, aujourd'hui : aucun
+OK   R-7 commune-autre-builder, règles neuves : porte.recette_declaree
+OK   R-7 tache-approuvee-bons-parametres, aujourd'hui : aucun
+OK   R-7 tache-approuvee-bons-parametres, règles neuves : porte.recette_declaree
+OK   R-8 aucune, aujourd'hui : porte.fermeture_plateforme
+OK   R-8 aucune, règles neuves : aucun
+OK   R-8 aucune-mais-fermeture, aujourd'hui : aucun
+OK   R-8 aucune-mais-fermeture, règles neuves : porte.fermeture_plateforme
+OK   R-8 gomod-sans-fermeture, aujourd'hui : porte.fermeture_plateforme
+OK   R-8 gomod-sans-fermeture, règles neuves : porte.fermeture_plateforme
+OK   R-8 sample-app-aucune : fermeture refusée : 1
+OK   R-8 deb-aucune : fermeture refusée : 1
+  sample-app-aucune : porte.fermeture_plateforme porte.recette_declaree ; deb-aucune : porte.fermeture_plateforme porte.recette_declaree
+OK   R-9 taskruns-seuls : aucune tâche vue : 1
+  aujourd'hui : attestation_type.pipelinerun_attestation_found porte.taches_vues slsa_source_correlated.attested_source_code_reference
+# fin 2026-12-31T15:11:13Z ; bilan : 93 OK, 2 KO

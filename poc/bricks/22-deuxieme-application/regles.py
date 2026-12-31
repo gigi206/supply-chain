@@ -104,6 +104,13 @@ def commit(provs, depot):
 TETE = f"  oci://{REG}/tekton/tasks/construire-image:\n"
 assert LISTE.count(TETE) == 1
 ETENDUE = LISTE.replace(TETE, TETE + f"    - ref: {COMMUNE}\n")
+# La fermeture du deb a été faite par prefetch-deb 4dac0609, retirée de la liste le 06/12/2026 : liste de l'époque, reconstituée ici
+TETE_DEB = f"  oci://{REG}/tekton/tasks/prefetch-deb:\n"
+ANCIEN_PREFETCH = next(b for p in DEBF for d in p["predicate"]["buildDefinition"]["resolvedDependencies"] if d.get("content")
+                       for tr in [json.loads(base64.b64decode(d["content"]))] if tr["metadata"]["labels"]["tekton.dev/task"] == "prefetch-deb"
+                       for b in [next(x["value"] for x in tr["spec"]["taskRef"]["params"] if x["name"] == "bundle").split("@")[1]])
+assert ANCIEN_PREFETCH.startswith("sha256:4dac0609") and LISTE.count(TETE_DEB) == 1
+EPOQUE = LISTE.replace(TETE_DEB, TETE_DEB + f"    - ref: {ANCIEN_PREFETCH}\n")
 SC, SS = ("caddy", commit(CA, "caddy")), ("sample-app", commit(SA, "sample-app"))
 DECL = attendus(tache=CADDY_T, fermeture="gomod")                       # caddy tel que déclaré en vigueur
 NEUVE = attendus(tache=COMMUNE, recette=RECETTE, builder=BUILDER, fermeture="gomod")
@@ -120,8 +127,9 @@ SEULS = [p for p in CA if "taskRef" in p["predicate"]["buildDefinition"]["extern
 assert len(SEULS) == 2
 CAS = {  # nom : provenances, fermetures, source, valeurs attendues, liste
     "sample-app": (SA, SAF, SS, {}, LISTE),
-    "deb": (DEB, DEBF + DEB_SRC, SS, {}, LISTE),
-    "deb-fermeture-manquante": (DEB, DEBF, SS, {}, LISTE),
+    "deb": (DEB, DEBF + DEB_SRC, SS, {}, EPOQUE),
+    "deb-prefetch-retire": (DEB, DEBF + DEB_SRC, SS, {}, LISTE),
+    "deb-fermeture-manquante": (DEB, DEBF, SS, {}, EPOQUE),
     "caddy": (CA, CAF, SC, DECL, LISTE),
     "caddy-sans-valeur": (CA, CAF, SC, {}, LISTE),
     "caddy-autre-tache": (par(ANCIENNE_T), CAF, SC, DECL, LISTE),
@@ -135,7 +143,7 @@ CAS = {  # nom : provenances, fermetures, source, valeurs attendues, liste
     "aucune-mais-fermeture": (par(COMMUNE, **BON), CAF, SC, AUCUNE, ETENDUE),
     "gomod-sans-fermeture": (SANS_F, [], SC, NEUVE, ETENDUE),
     "sample-app-aucune": (SA, SAF, SS, AUCUNE, ETENDUE),
-    "deb-aucune": (DEB, DEBF + DEB_SRC, SS, AUCUNE, ETENDUE),
+    "deb-aucune": (DEB, DEBF + DEB_SRC, SS, AUCUNE, EPOQUE),
     "taskruns-seuls": (SEULS, CAF, SC, DECL, LISTE),
 }
 for nom, (provs, ferms, (depot, c), valeurs, lst) in CAS.items():

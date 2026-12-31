@@ -1,0 +1,13 @@
+# taches.sh construire-une-etape-passage3, 2026-12-31T15:10:16Z, dépôt 7e12732b, script bf89f112cb611f11
+OK   image de build pour le C, digest : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+recette sha256:05605d4e181a52153323e907e70c29bb2b08345ac0730fb826bed7a970408d64 ; fermeture : aucune
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f, 3 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+construction en 4 s : sha256:2c053c4e53d951b03a2113a2b8ecaa843c0d52039e39d67e9ac56e6bed37578e ; tmpfs de BuildKit 2082 Mo
+OK   construction : code : 0
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 2080 Mo sur 4096
+IMAGE|une-etape|sha256:2c053c4e53d951b03a2113a2b8ecaa843c0d52039e39d67e9ac56e6bed37578e ; contenu : ./essai
+dans la racine de l'image : essai 9.2.2
+OK   T-8 même image que statique : sha256:2c053c4e53d951b03a2113a2b8ecaa843c0d52039e39d67e9ac56e6bed37578e
+OK   T-8 programme : essai 9.2.2
+# fin 2026-12-31T15:10:23Z ; bilan : 4 OK, 0 KO

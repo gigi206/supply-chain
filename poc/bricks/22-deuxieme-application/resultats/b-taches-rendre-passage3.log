@@ -1,0 +1,31 @@
+# taches.sh rendre-passage3, 2026-12-31T15:10:16Z, dépôt 7e12732b, script bf89f112cb611f11
+OK   image de build pour le C, digest : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+OK   preparer-entrees : variables restantes : 0
+OK   preparer-entrees : YAML lu, nom : preparer-entrees
+OK   preparer-entrees : mêmes images que la tâche signée en service : ["sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b","sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0"]
+OK   preparer-entrees : rien qui nomme une application : 0
+OK   construire-image : variables restantes : 0
+OK   construire-image : YAML lu, nom : construire-image
+OK   construire-image : mêmes images que la tâche signée en service : ["sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b"]
+OK   construire-image : rien qui nomme une application : 0
+OK   pipeline caddy : code : 0
+OK   pipeline caddy : recette relue dans le YAML, au bit près : df501707393a40dff997eb25256157d4a068c6ea2fed85ceef662d9816300735
+OK   pipeline caddy : empreinte annoncée : sha256:df501707393a40dff997eb25256157d4a068c6ea2fed85ceef662d9816300735
+OK   pipeline caddy : même image de build aux deux tâches : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+OK   pipeline statique : code : 0
+OK   pipeline statique : recette relue dans le YAML, au bit près : 6d4f494b3b5ea734bba19bde59c272e02317c218a30b1f19349a095738a73d4d
+OK   pipeline statique : empreinte annoncée : sha256:6d4f494b3b5ea734bba19bde59c272e02317c218a30b1f19349a095738a73d4d
+OK   pipeline statique : même image de build aux deux tâches : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+OK   pipeline dynamique : code : 0
+OK   pipeline dynamique : recette relue dans le YAML, au bit près : 457f1ab1d3409a3a1034444f529d40dad2d46e81293f7cc7cb8619c0c2ecaa29
+OK   pipeline dynamique : empreinte annoncée : sha256:457f1ab1d3409a3a1034444f529d40dad2d46e81293f7cc7cb8619c0c2ecaa29
+OK   pipeline dynamique : même image de build aux deux tâches : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+OK   pipeline sans-glibc : code : 0
+OK   pipeline sans-glibc : recette relue dans le YAML, au bit près : 77000471d41425ca82f45015b72dfdf326fedab1789b2e49a0f7039398e83b13
+OK   pipeline sans-glibc : empreinte annoncée : sha256:77000471d41425ca82f45015b72dfdf326fedab1789b2e49a0f7039398e83b13
+OK   pipeline sans-glibc : même image de build aux deux tâches : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+OK   pipeline une-etape : code : 0
+OK   pipeline une-etape : recette relue dans le YAML, au bit près : 05605d4e181a52153323e907e70c29bb2b08345ac0730fb826bed7a970408d64
+OK   pipeline une-etape : empreinte annoncée : sha256:05605d4e181a52153323e907e70c29bb2b08345ac0730fb826bed7a970408d64
+OK   pipeline une-etape : même image de build aux deux tâches : sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
+# fin 2026-12-31T15:10:16Z ; bilan : 29 OK, 0 KO

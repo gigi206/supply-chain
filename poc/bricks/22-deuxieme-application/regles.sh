@@ -91,6 +91,7 @@ R=porte.recette_declaree; F=porte.fermeture_plateforme
 juger() { egal "$1 $2, aujourd'hui" "$(codes "$2" avant)" "$3"; egal "$1 $2, règles neuves" "$(codes "$2" apres)" "$4"; }
 juger R-2 sample-app aucun aucun
 juger R-1b deb aucun aucun
+juger R-1b deb-prefetch-retire $F $F
 juger R-1b deb-fermeture-manquante $F $F
 juger R-3 caddy aucun aucun
 juger R-4 caddy-sans-valeur aucun $R
