@@ -1,0 +1,16 @@
+# taches.sh refus, 2026-12-31T15:03:31Z, dépôt 40d204e0, script 7f5384dc28601a64
+OK   T-2 texte de la recette changé : 1 recette reçue : sha256: 
+OK   T-2 saut de ligne final perdu : 1 recette reçue : sha256: 
+OK   T-2 recette vide : 1 recette reçue : sha256: 
+OK   T-2 empreinte mal formée : 1 recette-sha256 invalide 
+OK   T-3 autre image de build : 1 layout de l'image de build : sha256: 
+OK   T-3 image de build mal formée : 1 builder invalide 
+OK   T-4 racine-mo 8192 : 1 racine-mo : 8192, 4096 au plus 
+OK   T-4 racine-mo 99999 : 1 racine-mo invalide 
+OK   T-4 racine-mo avec une commande : 1 racine-mo invalide 
+OK   T-7 version « 9.2/ » : 1 version invalide 
+OK   T-7 version « 9.2.2 -X/ » : 1 version invalide 
+OK   T-7 version « 9.2.2/v1.0.0/ » : 1 version invalide 
+OK   T-7 version « / » : 1 version invalide 
+OK   T-7 version « v/ » : 1 version invalide 
+# fin 2026-12-31T15:03:35Z ; bilan : 14 OK, 0 KO
