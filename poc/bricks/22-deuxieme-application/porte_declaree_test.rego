@@ -122,6 +122,10 @@ test_sample_app_recette_recue_refusee if {
 		"porte.recette_declaree" in _codes(_verdict(ref, [_prov_appli(_trois(_cons(_commune, params)))], {}))
 	}
 	not "porte.recette_declaree" in _codes(_verdict(ref, [_prov_appli(_trois(_cons(_commune, {"version": "x"})))], {}))
+
+	# la préparation de sample-app reçoit elle aussi une image de build : elle ne compte pas
+	prep := _avec_params(_prep_gomod, {"builder": _image_de_build})
+	not "porte.recette_declaree" in _codes(_verdict(ref, [_prov_appli([prep, _cons(_construire, {"version": "x"}), _pub])], {}))
 }
 
 # Référence d'image absente de l'entrée : jugée comme une image déclarée
