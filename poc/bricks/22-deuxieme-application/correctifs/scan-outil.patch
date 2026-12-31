@@ -1,0 +1,30 @@
+# Brique 22, choix 6 : la fusion des SBOM garde le CPE d'un composant generic. NON APPLIQUÉ (demande une image d'outils neuve et des accords).
+--- a/poc/bricks/07a-sbom-grype/outil/main.go
++++ b/poc/bricks/07a-sbom-grype/outil/main.go
+@@ -55,6 +55,7 @@
+ 	Name       string          `json:"name"`
+ 	Version    string          `json:"version"`
+ 	Purl       string          `json:"purl"`
++	Cpe        string          `json:"cpe,omitempty"`
+ 	Properties []propriete     `json:"properties"`
+ 	Licenses   json.RawMessage `json:"licenses,omitempty"`
+ }
+@@ -63,6 +64,7 @@
+ 	Type     string          `json:"type"`
+ 	Name     string          `json:"name"`
+ 	Purl     string          `json:"purl"`
++	Cpe      string          `json:"cpe"`
+ 	Licenses json.RawMessage `json:"licenses"`
+ }
+ 
+@@ -114,6 +116,10 @@
+ 			if l := bytes.TrimSpace(c.Licenses); len(l) > 0 && !bytes.Equal(l, []byte("null")) && !bytes.Equal(l, []byte("[]")) {
+ 				x.Licenses = c.Licenses
+ 			}
++			// Brique 22 : une purl generic ne désigne aucun écosystème connu de Grype ; seul le CPE lui fait trouver le composant
++			if strings.HasPrefix(c.Purl, "pkg:generic/") {
++				x.Cpe = c.Cpe
++			}
+ 			vus[k] = x
+ 			sortie = append(sortie, x)
+ 		}
